@@ -19,7 +19,9 @@ class ReportService:
         developer_repository,
         pdf_generator,
         reports_dir: Path | str,
+        destination_repository=None,
     ):
+        self.destination_repository = destination_repository
         self.report_repository = report_repository
         self.trip_repository = trip_repository
         self.budget_repository = budget_repository
@@ -33,9 +35,22 @@ class ReportService:
             raise NotFoundError(f"Trip not found: {trip_id}")
         if trip.status != "confirmed":
             raise ConflictError("Only confirmed trips can generate reports.")
+        destination_name = trip.inputs.destination_id
+        if self.destination_repository is not None:
+            destination = next(
+                (
+                    item
+                    for item in self.destination_repository.load_all()
+                    if item.id == trip.inputs.destination_id
+                ),
+                None,
+            )
+            if destination is not None:
+                destination_name = destination.name
         summary = {
             "title": "Pakistan Trip Plan",
-            "destination": trip.inputs.destination_id,
+            "destination": destination_name,
+            "destination_id": trip.inputs.destination_id,
             "total": money_to_string(trip.costs.total),
             "feasibility_status": trip.feasibility["status"],
         }
@@ -44,7 +59,7 @@ class ReportService:
             trip_id,
             summary,
             lambda path, developer, report_id, generated_at: self.pdf_generator.generate_trip_pdf(
-                path, trip, developer, report_id, generated_at
+                path, trip, developer, report_id, generated_at, destination_name
             ),
         )
 

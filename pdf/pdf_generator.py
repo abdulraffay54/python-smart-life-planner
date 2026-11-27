@@ -13,7 +13,7 @@ from models.budget import Budget
 from models.developer import DeveloperProfile
 from models.trip import Trip
 from services.report_generator import ReportGenerator
-from utils.money import format_pkr, money_to_string
+from utils.money import format_pkr, money_to_string, to_decimal
 
 
 class PDFReportGenerator(ReportGenerator):
@@ -51,6 +51,7 @@ class PDFReportGenerator(ReportGenerator):
         developer: DeveloperProfile,
         report_id: str,
         generated_at: str,
+        destination_name: str | None = None,
     ) -> None:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -69,7 +70,7 @@ class PDFReportGenerator(ReportGenerator):
             self._table(
                 [
                     ["Field", "Value"],
-                    ["Destination", self._destination_name(trip)],
+                    ["Destination", destination_name or self._destination_name(trip)],
                     ["Departure city", trip.inputs.departure_city],
                     ["Travellers", str(trip.inputs.travellers)],
                     ["Days", str(trip.inputs.days)],
@@ -97,10 +98,16 @@ class PDFReportGenerator(ReportGenerator):
                     ["Pre-emergency subtotal", format_pkr(costs.pre_emergency_subtotal)],
                     ["Emergency allowance", format_pkr(costs.emergency_allowance)],
                     ["Total estimated cost", format_pkr(costs.total)],
-                    ["Cost per person", trip.feasibility["cost_per_person"]],
+                    [
+                        "Cost per person",
+                        format_pkr(to_decimal(trip.feasibility["cost_per_person"], "cost_per_person")),
+                    ],
                     ["Available budget", format_pkr(trip.inputs.budget)],
-                    ["Remaining budget", trip.feasibility["remaining_budget"]],
-                    ["Shortage", trip.feasibility["shortage"]],
+                    [
+                        "Remaining budget",
+                        format_pkr(to_decimal(trip.feasibility["remaining_budget"], "remaining_budget")),
+                    ],
+                    ["Shortage", format_pkr(to_decimal(trip.feasibility["shortage"], "shortage"))],
                 ]
             )
         )

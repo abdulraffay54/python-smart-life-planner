@@ -48,6 +48,7 @@ class SmartLifePlanner:
             self.developer_repository,
             PDFReportGenerator(),
             self.reports_dir,
+            self.destination_repository,
         )
 
     @classmethod

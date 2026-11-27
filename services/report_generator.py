@@ -17,6 +17,7 @@ class ReportGenerator(ABC):
         developer: DeveloperProfile,
         report_id: str,
         generated_at: str,
+        destination_name: str | None = None,
     ) -> None:
         """Write a confirmed trip PDF."""
 

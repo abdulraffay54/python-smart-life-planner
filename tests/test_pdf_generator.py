@@ -54,6 +54,30 @@ def test_trip_pdf_contains_calculations_metadata_and_developer(
         assert token.encode("utf-8") in raw, token
 
 
+def test_trip_pdf_formats_all_money_fields_as_pkr(planner, saved_trip, tmp_path):
+    trip = trip_model(planner, saved_trip)
+    path = tmp_path / "formatted-trip.pdf"
+    PDFReportGenerator().generate_trip_pdf(
+        path, trip, developer_model(planner), "report-format", "2026-11-27T00:00:00Z"
+    )
+    raw = path.read_bytes()
+    for value in (
+        trip.feasibility["cost_per_person"],
+        trip.feasibility["remaining_budget"],
+        trip.feasibility["shortage"],
+    ):
+        assert format_pkr(value).encode("utf-8") in raw, value
+
+
+def test_trip_report_pdf_uses_destination_display_name(planner, saved_trip):
+    report = planner.generate_trip_report(saved_trip["id"])
+    assert report["summary"]["destination"] == "Murree"
+    assert report["summary"]["destination_id"] == "murree"
+    raw = (planner.reports_dir / report["filename"]).read_bytes()
+    assert b"Murree" in raw
+    assert b"murree" not in raw
+
+
 def test_budget_pdf_contains_summary_and_category_records(
     planner, saved_budget, tmp_path
 ):
@@ -236,5 +260,35 @@ def test_invalid_report_metadata_is_rejected(missing_field):
         "summary": {"total": "100.00"},
     }
     del payload[missing_field]
+    with pytest.raises(ValidationError):
+        ReportMetadata.from_dict(payload)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        (
+            "developer_snapshot",
+            {"developer_name": "A", "github_username": "dev", "email": "not-an-email"},
+        ),
+        ("summary", {"total": "100.00"}),
+    ],
+)
+def test_report_metadata_validates_developer_snapshot_and_summary(field, value):
+    payload = {
+        "id": "report-1",
+        "type": "trip",
+        "source_id": "trip-1",
+        "filename": "trip_1.pdf",
+        "relative_path": "reports/trip_1.pdf",
+        "generated_at": "2026-11-27T00:00:00Z",
+        "developer_snapshot": {
+            "developer_name": "A",
+            "github_username": "dev",
+            "email": "dev@example.com",
+        },
+        "summary": {"title": "Pakistan Trip Plan", "total": "100.00"},
+    }
+    payload[field] = value
     with pytest.raises(ValidationError):
         ReportMetadata.from_dict(payload)
