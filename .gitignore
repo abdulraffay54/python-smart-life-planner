@@ -179,3 +179,21 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# Smart Life Planner - runtime records and generated artifacts.
+# Sample/template JSON files, destinations.json, and reports/.gitkeep are tracked.
+data/trips.json
+data/budgets.json
+data/reports.json
+data/.*.tmp
+reports/*.pdf
+reports/.*.tmp
+
+# Local secrets and personal notes (never commit credentials or private records).
+*.secret.json
+secrets.json
+private-*.json
+.DS_Store
+Thumbs.db
+ASSIGNMENT_BRIEF.md
+smart-life-planner-plan-mode-prompt.md
