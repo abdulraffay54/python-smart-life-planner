@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from models.developer import DeveloperProfile
 from utils.errors import ValidationError
 from utils.validators import require_string, validate_choice
 
@@ -27,6 +28,14 @@ class ReportMetadata:
             raise ValidationError(
                 "Report developer_snapshot and summary must be objects.", {"field": "report"}
             )
+        try:
+            developer_snapshot = DeveloperProfile.from_dict(developer).to_dict()
+        except ValidationError as exc:
+            raise ValidationError(
+                f"Invalid report developer snapshot: {exc.message}",
+                {"field": "developer_snapshot"},
+            ) from exc
+        require_string(summary.get("title"), "report.summary.title", max_length=200)
         return cls(
             id=require_string(data.get("id"), "report.id", max_length=100),
             type=validate_choice(data.get("type"), ("trip", "budget"), "report.type"),
@@ -34,7 +43,7 @@ class ReportMetadata:
             filename=require_string(data.get("filename"), "filename", max_length=300),
             relative_path=require_string(data.get("relative_path"), "relative_path", max_length=400),
             generated_at=require_string(data.get("generated_at"), "generated_at", max_length=100),
-            developer_snapshot=developer,
+            developer_snapshot=developer_snapshot,
             summary=summary,
         )
 

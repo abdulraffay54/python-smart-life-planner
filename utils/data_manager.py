@@ -278,11 +278,14 @@ class BudgetRepository:
             lambda raw: Budget.from_dict(raw, self.settings), data["budgets"], "budget"
         )
         budget_ids = [budget.id for budget in budgets]
+        months = [budget.month for budget in budgets]
         expense_ids = [
             expense.id for budget in budgets for expense in budget.expenses
         ]
         if len(budget_ids) != len(set(budget_ids)):
             raise DataCorruptionError("Duplicate budget IDs found in data/budgets.json.")
+        if len(months) != len(set(months)):
+            raise DataCorruptionError("Duplicate budget months found in data/budgets.json.")
         if len(expense_ids) != len(set(expense_ids)):
             raise DataCorruptionError("Duplicate expense IDs found in data/budgets.json.")
         return budgets

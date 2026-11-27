@@ -5,9 +5,11 @@ import json
 import pytest
 
 from utils.data_manager import (
+    BudgetRepository,
     DestinationRepository,
     DeveloperRepository,
     JsonFileStore,
+    ReportRepository,
     TripRepository,
 )
 from utils.errors import DataCorruptionError
@@ -74,3 +76,45 @@ def test_invalid_developer_config_is_rejected(tmp_path):
     path.write_text(json.dumps({"developer_name": "A", "github_username": "", "email": "bad"}), encoding="utf-8")
     with pytest.raises(Exception):
         DeveloperRepository(path).load()
+
+
+def test_malformed_trip_itinerary_is_rejected_on_load(planner, saved_trip, isolated_root):
+    path = isolated_root / "data" / "trips.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw["trips"][0]["itinerary"][0]["items"] = []
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(DataCorruptionError):
+        TripRepository(path, planner.settings).list()
+
+
+def test_duplicate_budget_months_are_rejected_on_load(planner, saved_budget, isolated_root):
+    path = isolated_root / "data" / "budgets.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    duplicate = dict(raw["budgets"][0])
+    duplicate["id"] = "budget-duplicate"
+    raw["budgets"].append(duplicate)
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(DataCorruptionError):
+        BudgetRepository(path, planner.settings).list()
+
+
+def test_invalid_report_metadata_is_rejected_on_load(tmp_path):
+    path = tmp_path / "reports.json"
+    raw = {
+        "schema_version": 1,
+        "reports": [
+            {
+                "id": "report-1",
+                "type": "trip",
+                "source_id": "trip-1",
+                "filename": "trip_1.pdf",
+                "relative_path": "reports/trip_1.pdf",
+                "generated_at": "2026-11-27T00:00:00Z",
+                "developer_snapshot": {"developer_name": "A"},
+                "summary": {"title": "Pakistan Trip Plan"},
+            }
+        ],
+    }
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(DataCorruptionError):
+        ReportRepository(path).list()

@@ -159,6 +159,46 @@ def _validate_feasibility(data: dict) -> dict:
     }
 
 
+def _validate_itinerary(data: object, days: int) -> list[dict]:
+    if not isinstance(data, list) or not data:
+        raise ValidationError("Trip itinerary must be a non-empty list.", {"field": "itinerary"})
+    seen = set()
+    validated = []
+    for index, entry in enumerate(data, start=1):
+        if not isinstance(entry, dict):
+            raise ValidationError(
+                f"Itinerary day {index} must be an object.", {"field": f"itinerary[{index}]"}
+            )
+        day = validate_integer(
+            entry.get("day"), f"itinerary[{index}].day", min_value=1, max_value=days
+        )
+        if day in seen:
+            raise ValidationError(
+                f"Duplicate itinerary day {day}.", {"field": f"itinerary[{index}].day"}
+            )
+        seen.add(day)
+        title = require_string(
+            entry.get("title"), f"itinerary[{index}].title", max_length=200
+        )
+        items = entry.get("items")
+        if not isinstance(items, list) or not items:
+            raise ValidationError(
+                f"Itinerary day {day} must have items.", {"field": f"itinerary[{index}].items"}
+            )
+        for item_index, item in enumerate(items, start=1):
+            require_string(
+                item,
+                f"itinerary[{day}].items[{item_index}]",
+                max_length=500,
+            )
+        validated.append({"day": day, "title": title, "items": list(items)})
+    if seen != set(range(1, days + 1)):
+        raise ValidationError(
+            "Trip itinerary must contain one entry for every day.", {"field": "itinerary"}
+        )
+    return validated
+
+
 @dataclass
 class Trip:
     id: str
@@ -176,13 +216,12 @@ class Trip:
         if not isinstance(data, dict):
             raise ValidationError("Saved trip must be an object.", {"field": "trip"})
         status = validate_choice(data.get("status"), ("confirmed",), "trip.status")
-        itinerary = data.get("itinerary")
-        if not isinstance(itinerary, list):
-            raise ValidationError("Trip itinerary must be a list.", {"field": "itinerary"})
+        inputs = TripInputs.from_dict(data.get("inputs"), settings)
+        itinerary = _validate_itinerary(data.get("itinerary"), inputs.days)
         return cls(
             id=require_string(data.get("id"), "trip.id", max_length=100),
             status=status,
-            inputs=TripInputs.from_dict(data.get("inputs"), settings),
+            inputs=inputs,
             costs=CostBreakdown.from_dict(data.get("costs")),
             feasibility=_validate_feasibility(data.get("feasibility")),
             itinerary=itinerary,
