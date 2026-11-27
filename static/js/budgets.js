@@ -222,9 +222,11 @@ async function handleCategoryAction(event) {
       $("categorySubmitBtn").textContent = "Update category";
       $("cancelCategoryBtn").classList.remove("hidden");
     } else if (action === "archive") {
+      if (!window.confirm("Archive this category and keep its expense history?")) return;
       await api(`/api/budgets/${encodeURIComponent(currentBudget.id)}/categories/${encodeURIComponent(id)}?archive=true`, { method: "DELETE" });
       await loadBudget(currentBudget.id);
     } else if (action === "delete") {
+      if (!window.confirm("Delete this category? Its expenses must be reassigned first.")) return;
       const reassignTo = window.prompt("Reassign expenses to category ID (blank if none)", "");
       const suffix = reassignTo ? `?reassign_to=${encodeURIComponent(reassignTo)}` : "";
       await api(`/api/budgets/${encodeURIComponent(currentBudget.id)}/categories/${encodeURIComponent(id)}${suffix}`, { method: "DELETE" });
