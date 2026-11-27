@@ -37,6 +37,11 @@ class MonthlyBudgetManager:
     def create_budget(self, raw: dict) -> Budget:
         if not isinstance(raw, dict):
             raise ValidationError("Budget payload must be an object.", {"field": "budget"})
+        if "status" in raw:
+            raise ValidationError(
+                "Budget status is managed by the confirm step; omit 'status'.",
+                {"field": "status"},
+            )
         month = validate_month(raw.get("month"))
         if self.repository.get_by_month(month) is not None:
             raise ConflictError(f"A budget for {month} already exists.")
@@ -58,7 +63,7 @@ class MonthlyBudgetManager:
             available_amount=validate_positive_money(
                 raw.get("available_amount"), "available_amount"
             ),
-            status=validate_choice(raw.get("status", "draft"), ("draft", "confirmed"), "status"),
+            status="draft",
             categories=categories,
             expenses=[],
             created_at=now,
@@ -72,6 +77,11 @@ class MonthlyBudgetManager:
         current = self.get_budget(budget_id)
         if not isinstance(raw, dict):
             raise ValidationError("Budget payload must be an object.", {"field": "budget"})
+        if "status" in raw:
+            raise ValidationError(
+                "Budget status is managed by the confirm step; omit 'status'.",
+                {"field": "status"},
+            )
         month = validate_month(raw.get("month", current.month))
         budget_type = validate_choice(raw.get("type", current.type), self.budget_types, "type")
         raw_categories = raw.get("categories", [item.to_dict() for item in current.categories])

@@ -163,3 +163,47 @@ def test_duplicate_expense_ids_are_rejected(planner, saved_budget):
     planner.add_expense(budget_id, payload)
     with pytest.raises(ValidationError):
         planner.add_expense(budget_id, payload)
+
+
+def test_budget_status_cannot_be_set_directly(planner):
+    with pytest.raises(ValidationError):
+        planner.create_budget(
+            {
+                "month": "2026-12",
+                "type": "Home & Kitchen",
+                "available_amount": "1000.00",
+                "status": "confirmed",
+            }
+        )
+
+    budget = planner.create_budget(
+        {"month": "2026-12", "type": "Home & Kitchen", "available_amount": "1000.00"}
+    )
+    assert budget["status"] == "draft"
+    with pytest.raises(ValidationError):
+        planner.update_budget(budget["id"], {"status": "confirmed"})
+    with pytest.raises(ConflictError):
+        planner.generate_budget_report(budget["id"])
+    planner.confirm_budget(budget["id"])
+    assert planner.get_budget(budget["id"])["status"] == "confirmed"
+
+
+def test_savings_percentage_never_exceeds_available_amount(planner):
+    budget = planner.create_budget(
+        {"month": "2026-12", "type": "Home & Kitchen", "available_amount": "1000.00"}
+    )
+    savings = next(item for item in budget["categories"] if item["name"] == "Emergency savings")
+    planner.add_expense(
+        budget["id"],
+        {
+            "category_id": savings["id"],
+            "description": "Overstated transfer",
+            "amount": "1200.00",
+            "date": "2026-12-02",
+        },
+    )
+    summary = planner.budget_summary(budget["id"])
+    assert summary["savings"] == "1000.00"
+    assert summary["savings_percentage"] == "100.00"
+    assert summary["overall_overspent"] is True
+    assert summary["remaining_cash"] == "-200.00"

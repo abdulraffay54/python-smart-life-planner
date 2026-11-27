@@ -79,6 +79,21 @@ def test_budget_expense_and_report_flow(client):
     assert download.content_type == "application/pdf"
 
 
+def test_api_rejects_direct_budget_confirmation(client):
+    response = client.post(
+        "/api/budgets",
+        json={
+            "month": "2026-12",
+            "type": "Home & Kitchen",
+            "available_amount": "1000.00",
+            "status": "confirmed",
+        },
+    )
+    assert response.status_code == 400
+    payload = response.get_json()
+    assert "confirm" in payload["error"]["message"].lower()
+
+
 def test_not_found_resource_returns_json_error(client):
     response = client.get("/api/trips/does-not-exist")
     assert response.status_code == 404

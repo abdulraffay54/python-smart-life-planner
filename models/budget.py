@@ -188,7 +188,9 @@ class Budget:
                 and category.treat_as_savings
             )
         )
-        savings = quantize_money(explicit_savings + max(remaining_cash, ZERO))
+        savings = quantize_money(
+            min(explicit_savings + max(remaining_cash, ZERO), self.available_amount)
+        )
         savings_percentage = (
             quantize_money(savings / self.available_amount * Decimal("100"))
             if self.available_amount > 0
