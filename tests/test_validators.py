@@ -58,7 +58,7 @@ def test_nights_equal_days_is_valid(settings):
     assert TripInputs.from_dict(payload, settings).nights == 2
 
 
-@pytest.mark.parametrize("value", ["2026-1", "2026-13", "11-2026", "abcd-01", ""])
+@pytest.mark.parametrize("value", ["2026-1", "2026-13", "11-2026", "abcd-01", "0000-01", ""])
 def test_invalid_months_are_rejected(value):
     with pytest.raises(ValidationError):
         validate_month(value)

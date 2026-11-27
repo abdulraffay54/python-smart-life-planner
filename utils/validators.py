@@ -69,6 +69,8 @@ def validate_month(value: object, field: str = "month") -> str:
     month = require_string(value, field, max_length=7)
     if not MONTH_PATTERN.fullmatch(month):
         raise ValidationError(f"{field} must use YYYY-MM format.", {"field": field})
+    if int(month[:4]) < 1:
+        raise ValidationError(f"{field} year must be at least 0001.", {"field": field})
     return month
 
 
