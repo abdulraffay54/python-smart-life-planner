@@ -1,7 +1,6 @@
 """Menu-driven terminal interface using the shared Python services."""
 
 import webbrowser
-from pathlib import Path
 
 from cli.input_helpers import (
     confirm,
@@ -172,7 +171,10 @@ class CommandLineInterface:
                     budget_id = current_id or self._require_budget_id()
                     if budget_id:
                         budget = self.planner.get_budget(budget_id)
-                        if budget["status"] != "confirmed" and confirm("Confirm budget now?"):
+                        if budget["status"] != "confirmed":
+                            if not confirm("Confirm budget now?"):
+                                print("Budget not confirmed; PDF not generated.")
+                                continue
                             self.planner.confirm_budget(budget_id)
                         report = self.planner.generate_budget_report(budget_id)
                         print(f"Report generated: {report['relative_path']}")
@@ -216,7 +218,11 @@ class CommandLineInterface:
                 if not match or not match["available"]:
                     print("Report not available.")
                     continue
-                path = Path(match["relative_path"]).resolve()
+                try:
+                    path = self.planner.report_download_path(match["id"])
+                except SmartLifePlannerError as error:
+                    print(f"Error: {error.message}")
+                    continue
                 print(f"Report path: {path}")
                 if confirm("Open in default viewer?"):
                     webbrowser.open(path.as_uri())
@@ -463,6 +469,8 @@ class CommandLineInterface:
         category_id = prompt_text("Category ID", allow_blank=True)
         if not category_id:
             return
+        if not confirm("Delete or archive this category?", default=False):
+            return
         if confirm("Archive instead of delete?"):
             self.planner.delete_category(budget_id, category_id, None, True)
             print("Category archived.")
@@ -528,7 +536,7 @@ class CommandLineInterface:
         for expense in budget["expenses"]:
             print(f"  {expense['id']} | {expense['description']} | {format_pkr(expense['amount'])}")
         expense_id = prompt_text("Expense ID", allow_blank=True)
-        if expense_id:
+        if expense_id and confirm("Delete this expense?", default=False):
             self.planner.delete_expense(budget_id, expense_id)
             print("Expense deleted.")
 

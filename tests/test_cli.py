@@ -196,3 +196,27 @@ def test_main_web_mode_honours_cli_overrides(planner, monkeypatch):
     assert entrypoint.main(["--web", "--host", "localhost", "--port", "8080"]) == 0
     assert calls[0]["host"] == "localhost"
     assert calls[0]["port"] == 8080
+
+
+def test_cli_budget_pdf_decline_keeps_budget_draft(planner, saved_budget, monkeypatch, capsys):
+    feed(monkeypatch, ["2", "2", saved_budget["id"], "11", "n", "14", "5"])
+    CommandLineInterface(planner).run()
+    output = capsys.readouterr().out
+    assert "Budget not confirmed; PDF not generated." in output
+    assert planner.get_budget(saved_budget["id"])["status"] == "draft"
+    assert planner.list_reports() == []
+
+
+def test_cli_budget_delete_requires_confirmation(planner, saved_budget, monkeypatch, capsys):
+    feed(monkeypatch, ["2", "2", saved_budget["id"], "13", "n", "14", "5"])
+    CommandLineInterface(planner).run()
+    assert "Budget deleted." not in capsys.readouterr().out
+    assert planner.get_budget(saved_budget["id"]) is not None
+
+
+def test_cli_report_path_is_absolute(planner, saved_trip, monkeypatch, capsys):
+    report = planner.generate_trip_report(saved_trip["id"])
+    expected = planner.report_download_path(report["id"])
+    feed(monkeypatch, ["3", "1", report["id"], "n", "2", "5"])
+    CommandLineInterface(planner).run()
+    assert f"Report path: {expected}" in capsys.readouterr().out
