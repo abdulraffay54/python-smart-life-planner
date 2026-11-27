@@ -1,0 +1,293 @@
+import { api, escapeHtml, formatPkr, moneyTable, setStatus } from "./api.js";
+import { loadReports } from "./reports.js";
+
+const $ = (id) => document.getElementById(id);
+let catalogue = { destinations: [], destination_types: [], travel_categories: [] };
+let currentEstimate = null;
+let editingTripId = null;
+let busy = false;
+
+export async function initTrips() {
+  await loadDestinations();
+  $("tripForm").addEventListener("submit", handleEstimate);
+  $("optimizeTripBtn").addEventListener("click", handleOptimize);
+  $("saveTripBtn").addEventListener("click", handleSave);
+  $("confirmTripEditBtn").addEventListener("click", handleConfirmEdit);
+  $("cancelTripEditBtn").addEventListener("click", resetEditing);
+  $("tripDestinationType").addEventListener("change", referenceChanged);
+  $("tripDestination").addEventListener("change", updatePreferenceOptions);
+  $("tripCategory").addEventListener("change", updatePreferenceOptions);
+  $("savedTrips").addEventListener("click", handleSavedTripAction);
+  await loadTrips();
+}
+
+async function loadDestinations() {
+  catalogue = await api("/api/destinations");
+  $("tripDisclaimer").textContent = catalogue.cost_disclaimer;
+  fillSelect($("tripDestinationType"), catalogue.destination_types);
+  $("tripDestination").innerHTML = `<option value="">Auto-select by type</option>${catalogue.destinations.map((d) => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)} (${escapeHtml(d.category)})</option>`).join("")}`;
+  updatePreferenceOptions();
+}
+
+function fillSelect(select, values) {
+  select.innerHTML = values.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("");
+}
+
+function referenceDestination() {
+  const selectedId = $("tripDestination").value;
+  const direct = catalogue.destinations.find((item) => item.id === selectedId);
+  if (direct) return direct;
+  const type = $("tripDestinationType").value;
+  const matches = catalogue.destinations.filter((item) => type === "Any" || item.category === type);
+  return matches[0] || catalogue.destinations[0];
+}
+
+function updatePreferenceOptions() {
+  const destination = referenceDestination();
+  if (!destination) return;
+  const categories = Object.keys(destination.travel_options).sort();
+  fillSelect($("tripCategory"), categories);
+  const category = categories.includes($("tripCategory").value) ? $("tripCategory").value : categories[0];
+  $("tripCategory").value = category;
+  fillSelect($("tripTransport"), Object.keys(destination.travel_options[category].transport).sort());
+  fillSelect($("tripAccommodation"), Object.keys(destination.travel_options[category].accommodation).sort());
+}
+
+function referenceChanged() {
+  if ($("tripDestination").value) {
+    const selected = catalogue.destinations.find((item) => item.id === $("tripDestination").value);
+    if (selected && $("tripDestinationType").value !== "Any" && selected.category !== $("tripDestinationType").value) {
+      $("tripDestination").value = "";
+    }
+  }
+  updatePreferenceOptions();
+}
+
+function collectPayload() {
+  const payload = {
+    budget: $("tripBudget").value,
+    travellers: Number($("tripTravellers").value),
+    destination_id: $("tripDestination").value,
+    departure_city: $("tripDeparture").value.trim(),
+    days: Number($("tripDays").value),
+    nights: Number($("tripNights").value),
+    travel_category: $("tripCategory").value,
+    transportation_preference: $("tripTransport").value,
+    accommodation_preference: $("tripAccommodation").value,
+    destination_type: $("tripDestinationType").value,
+  };
+  if (!payload.destination_id && payload.destination_type === "Any") {
+    throw new Error("Choose a destination or a specific destination type.");
+  }
+  return payload;
+}
+
+function setBusy(value) {
+  busy = value;
+  for (const id of ["estimateTripBtn", "optimizeTripBtn", "saveTripBtn", "confirmTripEditBtn"]) {
+    $(id).disabled = value;
+  }
+}
+
+async function handleEstimate(event) {
+  event.preventDefault();
+  if (busy) return;
+  setBusy(true);
+  try {
+    currentEstimate = await api("/api/trips/estimate", { method: "POST", body: collectPayload() });
+    renderEstimate(currentEstimate);
+    renderItinerary(currentEstimate.itinerary);
+    setStatus($("tripStatus"), "Estimate calculated. Nothing has been saved yet.");
+  } catch (error) {
+    setStatus($("tripStatus"), error.message, "error");
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function handleOptimize() {
+  if (busy) return;
+  setBusy(true);
+  try {
+    const result = await api("/api/trips/optimize", { method: "POST", body: collectPayload() });
+    renderAlternatives(result);
+    setStatus($("tripStatus"), result.messages.join(" "));
+  } catch (error) {
+    setStatus($("tripStatus"), error.message, "error");
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function handleSave() {
+  if (busy) return;
+  setBusy(true);
+  try {
+    const payload = collectPayload();
+    if (editingTripId) {
+      const preview = await api(`/api/trips/${encodeURIComponent(editingTripId)}/preview-edit`, {
+        method: "POST", body: payload,
+      });
+      renderComparison(preview);
+      $("confirmTripEditBtn").classList.remove("hidden");
+      setStatus($("tripStatus"), "Review the before/after comparison, then confirm or cancel.");
+    } else {
+      const estimate = await api("/api/trips/estimate", { method: "POST", body: payload });
+      if (!window.confirm(`Save this confirmed trip to ${estimate.destination.name} for ${formatPkr(estimate.costs.total)}?`)) return;
+      const saved = await api("/api/trips", { method: "POST", body: estimate.inputs });
+      setStatus($("tripStatus"), `Trip saved: ${saved.id}`);
+      currentEstimate = saved;
+      await loadTrips();
+    }
+  } catch (error) {
+    setStatus($("tripStatus"), error.message, "error");
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function handleConfirmEdit() {
+  if (busy || !editingTripId) return;
+  setBusy(true);
+  try {
+    await api(`/api/trips/${encodeURIComponent(editingTripId)}`, {
+      method: "PUT", body: { draft: collectPayload(), confirm: true },
+    });
+    setStatus($("tripStatus"), "Confirmed trip updated.");
+    resetEditing();
+    await loadTrips();
+  } catch (error) {
+    setStatus($("tripStatus"), error.message, "error");
+  } finally {
+    setBusy(false);
+  }
+}
+
+function resetEditing() {
+  editingTripId = null;
+  $("tripForm").reset();
+  $("tripDestinationType").value = "Any";
+  updatePreferenceOptions();
+  $("cancelTripEditBtn").classList.add("hidden");
+  $("confirmTripEditBtn").classList.add("hidden");
+  $("tripComparison").classList.add("hidden");
+  $("saveTripBtn").textContent = "Confirm & save trip";
+  setStatus($("tripStatus"), "Edit cancelled. Saved trip unchanged.");
+}
+
+function renderEstimate(estimate) {
+  const f = estimate.feasibility;
+  const c = estimate.costs;
+  const badgeClass = f.status === "Over Budget" ? "over" : "good";
+  $("tripEstimate").innerHTML = `
+    <p><strong>Destination:</strong> ${escapeHtml(estimate.destination.name)}</p>
+    <p><span class="badge ${badgeClass}">${escapeHtml(f.status)}</span></p>
+    ${moneyTable([
+      ["Transportation", c.transportation], [`Accommodation (${c.required_rooms} room(s))`, c.accommodation],
+      ["Food", c.food], ["Activities", c.activities], ["Miscellaneous", c.miscellaneous],
+      ["Emergency allowance", c.emergency_allowance], ["Total estimated cost", c.total],
+      ["Cost per person", f.cost_per_person], ["Remaining budget", f.remaining_budget], ["Shortage", f.shortage],
+    ])}`;
+}
+
+function renderItinerary(items) {
+  $("tripItinerary").innerHTML = items.map((day) => `
+    <div class="panel"><h4>${escapeHtml(day.title)}</h4>
+      <ul>${day.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+    </div>`).join("");
+}
+
+function renderAlternatives(result) {
+  if (!result.alternatives.length) {
+    $("tripAlternatives").innerHTML = `<p>${escapeHtml(result.messages.join(" "))}</p>`;
+    return;
+  }
+  const increase = result.budget_increase || {};
+  $("tripAlternatives").innerHTML = `
+    <p>${escapeHtml(result.messages.join(" "))}</p>
+    ${increase.minimum_budget_required ? `<p>Minimum budget for current plan: ${formatPkr(increase.minimum_budget_required)}. Additional needed: ${formatPkr(increase.additional_budget_needed)}.</p>` : ""}
+    <table><thead><tr><th>Destination</th><th>Changes</th><th>Total</th><th>Remaining</th></tr></thead>
+      <tbody>${result.alternatives.map((alt) => {
+        const changes = Object.entries(alt.changes).map(([key, value]) => `${key}: ${value.from} → ${value.to}`).join("; ") || "none";
+        return `<tr><td>${escapeHtml(alt.destination.name)}</td><td>${escapeHtml(changes)}</td><td>${formatPkr(alt.costs.total)}</td><td>${formatPkr(alt.feasibility.remaining_budget)}</td></tr>`;
+      }).join("")}</tbody></table>`;
+}
+
+function renderComparison(preview) {
+  const changes = Object.entries(preview.changes).map(([key, value]) => `<li><strong>${escapeHtml(key)}:</strong> ${escapeHtml(value.from)} → ${escapeHtml(value.to)}</li>`).join("");
+  $("tripComparison").innerHTML = `
+    <h4>Proposed changes</h4><ul>${changes || "<li>No field changes</li>"}</ul>
+    ${moneyTable([
+      ["Total before", preview.before.costs.total], ["Total after", preview.after.costs.total],
+      ["Remaining before", preview.before.feasibility.remaining_budget], ["Remaining after", preview.after.feasibility.remaining_budget],
+    ])}
+    <p>Status before: ${escapeHtml(preview.before.feasibility.status)} → after: ${escapeHtml(preview.after.feasibility.status)}</p>`;
+  $("tripComparison").classList.remove("hidden");
+}
+
+async function loadTrips() {
+  const data = await api("/api/trips");
+  if (!data.trips.length) {
+    $("savedTrips").innerHTML = "<p class='placeholder'>No saved trips yet.</p>";
+    return;
+  }
+  $("savedTrips").innerHTML = `
+    <table><thead><tr><th>Destination</th><th>Duration</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${data.trips.map((trip) => `<tr>
+      <td>${escapeHtml(trip.inputs.destination_id)}</td>
+      <td>${trip.inputs.days}d / ${trip.inputs.nights}n</td>
+      <td>${formatPkr(trip.costs.total)}</td>
+      <td>${escapeHtml(trip.feasibility.status)}</td>
+      <td class="row-actions">
+        <button type="button" data-action="edit" data-id="${escapeHtml(trip.id)}">Edit</button>
+        <button type="button" data-action="report" data-id="${escapeHtml(trip.id)}">PDF</button>
+        <button type="button" class="danger" data-action="delete" data-id="${escapeHtml(trip.id)}">Delete</button>
+      </td></tr>`).join("")}</tbody></table>`;
+}
+
+async function handleSavedTripAction(event) {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const { action, id } = button.dataset;
+  try {
+    if (action === "edit") {
+      const trip = await api(`/api/trips/${encodeURIComponent(id)}`);
+      fillFormFromTrip(trip);
+      renderEstimate(trip);
+      renderItinerary(trip.itinerary);
+      setStatus($("tripStatus"), "Editing draft loaded. Changes are not saved until confirmed.");
+    } else if (action === "report") {
+      const report = await api(`/api/reports/trip/${encodeURIComponent(id)}`, { method: "POST" });
+      setStatus($("tripStatus"), `Report generated: ${report.filename}`);
+      await loadReports();
+    } else if (action === "delete") {
+      if (!window.confirm("Delete this trip permanently?")) return;
+      await api(`/api/trips/${encodeURIComponent(id)}`, { method: "DELETE" });
+      setStatus($("tripStatus"), "Trip deleted.");
+      await loadTrips();
+    }
+  } catch (error) {
+    setStatus($("tripStatus"), error.message, "error");
+  }
+}
+
+function fillFormFromTrip(trip) {
+  const inputs = trip.inputs;
+  editingTripId = trip.id;
+  $("tripBudget").value = inputs.budget;
+  $("tripTravellers").value = inputs.travellers;
+  $("tripDestinationType").value = inputs.destination_type;
+  updatePreferenceOptions();
+  $("tripDestination").value = inputs.destination_id;
+  $("tripDeparture").value = inputs.departure_city;
+  $("tripDays").value = inputs.days;
+  $("tripNights").value = inputs.nights;
+  updatePreferenceOptions();
+  $("tripCategory").value = inputs.travel_category;
+  updatePreferenceOptions();
+  $("tripTransport").value = inputs.transportation_preference;
+  $("tripAccommodation").value = inputs.accommodation_preference;
+  $("saveTripBtn").textContent = "Preview changes";
+  $("cancelTripEditBtn").classList.remove("hidden");
+  $("confirmTripEditBtn").classList.add("hidden");
+}
