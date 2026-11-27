@@ -5,6 +5,7 @@ const $ = (id) => document.getElementById(id);
 let catalogue = { destinations: [], destination_types: [], travel_categories: [] };
 let currentEstimate = null;
 let editingTripId = null;
+let pendingEditDraft = null;
 let busy = false;
 
 export async function initTrips() {
@@ -13,7 +14,7 @@ export async function initTrips() {
   $("optimizeTripBtn").addEventListener("click", handleOptimize);
   $("saveTripBtn").addEventListener("click", handleSave);
   $("confirmTripEditBtn").addEventListener("click", handleConfirmEdit);
-  $("cancelTripEditBtn").addEventListener("click", resetEditing);
+  $("cancelTripEditBtn").addEventListener("click", () => resetEditing());
   $("tripDestinationType").addEventListener("change", referenceChanged);
   $("tripDestination").addEventListener("change", updatePreferenceOptions);
   $("tripCategory").addEventListener("change", updatePreferenceOptions);
@@ -79,6 +80,9 @@ function collectPayload() {
   if (!payload.destination_id && payload.destination_type === "Any") {
     throw new Error("Choose a destination or a specific destination type.");
   }
+  if (payload.nights > payload.days) {
+    throw new Error("Nights cannot exceed days.");
+  }
   return payload;
 }
 
@@ -125,9 +129,12 @@ async function handleSave() {
   try {
     const payload = collectPayload();
     if (editingTripId) {
+      pendingEditDraft = null;
+      $("confirmTripEditBtn").classList.add("hidden");
       const preview = await api(`/api/trips/${encodeURIComponent(editingTripId)}/preview-edit`, {
         method: "POST", body: payload,
       });
+      pendingEditDraft = payload;
       renderComparison(preview);
       $("confirmTripEditBtn").classList.remove("hidden");
       setStatus($("tripStatus"), "Review the before/after comparison, then confirm or cancel.");
@@ -150,11 +157,13 @@ async function handleConfirmEdit() {
   if (busy || !editingTripId) return;
   setBusy(true);
   try {
+    if (!pendingEditDraft) {
+      throw new Error("Preview the edit again before confirming it.");
+    }
     await api(`/api/trips/${encodeURIComponent(editingTripId)}`, {
-      method: "PUT", body: { draft: collectPayload(), confirm: true },
+      method: "PUT", body: { draft: pendingEditDraft, confirm: true },
     });
-    setStatus($("tripStatus"), "Confirmed trip updated.");
-    resetEditing();
+    resetEditing("Confirmed trip updated.");
     await loadTrips();
   } catch (error) {
     setStatus($("tripStatus"), error.message, "error");
@@ -163,8 +172,9 @@ async function handleConfirmEdit() {
   }
 }
 
-function resetEditing() {
+function resetEditing(message = "Edit cancelled. Saved trip unchanged.") {
   editingTripId = null;
+  pendingEditDraft = null;
   $("tripForm").reset();
   $("tripDestinationType").value = "Any";
   updatePreferenceOptions();
@@ -172,7 +182,7 @@ function resetEditing() {
   $("confirmTripEditBtn").classList.add("hidden");
   $("tripComparison").classList.add("hidden");
   $("saveTripBtn").textContent = "Confirm & save trip";
-  setStatus($("tripStatus"), "Edit cancelled. Saved trip unchanged.");
+  setStatus($("tripStatus"), message);
 }
 
 function renderEstimate(estimate) {
