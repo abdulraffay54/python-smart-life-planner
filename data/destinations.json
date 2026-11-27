@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "cost_disclaimer": "Illustrative estimates only, not guaranteed current market prices. Verify transport, accommodation, food, and activity costs before relying on this plan.",
+  "destinations": [
+    {
+      "id": "murree",
+      "name": "Murree",
+      "region": "Punjab",
+      "category": "Mountains",
+      "transportation_cost_per_person": "2500.00",
+      "accommodation_cost_per_room_per_night": "6000.00",
+      "food_cost_per_person_per_day": "1200.00",
+      "activities_cost_per_trip": "3000.00",
+      "miscellaneous_cost_per_trip": "1000.00",
+      "room_capacity": 4,
+      "travel_options": {
+        "Budget": {
+          "transport": {"Public": "0.90", "Shared": "1.00", "Private": "1.30"},
+          "accommodation": {"Hostel": "0.80", "Guesthouse": "1.00", "Hotel": "1.25"}
+        },
+        "Standard": {
+          "transport": {"Shared": "0.95", "Private": "1.10"},
+          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.20"}
+        },
+        "Premium": {
+          "transport": {"Private": "1.00"},
+          "accommodation": {"Hotel": "1.00", "Resort": "1.35"}
+        }
+      },
+      "sample_activities": ["Mall Road", "Patriata viewpoint", "Pine Park walk"],
+      "itinerary_notes": "Illustrative suggestions only; verify timings, entry fees, and bookings independently."
+    },
+    {
+      "id": "nathiagali",
+      "name": "Nathiagali",
+      "region": "Khyber Pakhtunkhwa",
+      "category": "Mountains",
+      "transportation_cost_per_person": "2800.00",
+      "accommodation_cost_per_room_per_night": "7000.00",
+      "food_cost_per_person_per_day": "1300.00",
+      "activities_cost_per_trip": "2500.00",
+      "miscellaneous_cost_per_trip": "1000.00",
+      "room_capacity": 4,
+      "travel_options": {
+        "Budget": {
+          "transport": {"Public": "0.90", "Shared": "1.00", "Private": "1.25"},
+          "accommodation": {"Hostel": "0.85", "Guesthouse": "1.00", "Hotel": "1.20"}
+        },
+        "Standard": {
+          "transport": {"Shared": "0.95", "Private": "1.10"},
+          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.18"}
+        },
+        "Premium": {
+          "transport": {"Private": "1.00"},
+          "accommodation": {"Hotel": "1.00", "Resort": "1.30"}
+        }
+      },
+      "sample_activities": ["Dong Gali viewpoint", "Muzaferabad viewpoint", "forest walking trail"],
+      "itinerary_notes": "Illustrative suggestions only; verify weather, routes, and accommodation availability."
+    },
+    {
+      "id": "swat",
+      "name": "Swat",
+      "region": "Khyber Pakhtunkhwa",
+      "category": "Mountains",
+      "transportation_cost_per_person": "4500.00",
+      "accommodation_cost_per_room_per_night": "8000.00",
+      "food_cost_per_person_per_day": "1400.00",
+      "activities_cost_per_trip": "5000.00",
+      "miscellaneous_cost_per_trip": "2000.00",
+      "room_capacity": 4,
+      "travel_options": {
+        "Budget": {
+          "transport": {"Public": "0.88", "Shared": "1.00", "Private": "1.28"},
+          "accommodation": {"Hostel": "0.80", "Guesthouse": "1.00", "Hotel": "1.25"}
+        },
+        "Standard": {
+          "transport": {"Shared": "0.95", "Private": "1.12"},
+          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.22"}
+        },
+        "Premium": {
+          "transport": {"Private": "1.00"},
+          "accommodation": {"Hotel": "1.00", "Resort": "1.40"}
+        }
+      },
+      "sample_activities": ["Mingora bazaar", "Bahrain viewpoint", "local valley walk"],
+      "itinerary_notes": "Illustrative suggestions only; verify road conditions and local guidance."
+    },
+    {
+      "id": "kalam",
+      "name": "Kalam",
+      "region": "Khyber Pakhtunkhwa",
+      "category": "Lakes & Nature",
+      "transportation_cost_per_person": "5500.00",
+      "accommodation_cost_per_room_per_night": "9000.00",
+      "food_cost_per_person_per_day": "1500.00",
+      "activities_cost_per_trip": "6000.00",
+      "miscellaneous_cost_per_trip": "2500.00",
+      "room_capacity": 4,
+      "travel_options": {
+        "Budget": {
+          "transport": {"Public": "0.90", "Shared": "1.00", "Private": "1.30"},
+          "accommodation": {"Hostel": "0.82", "Guesthouse": "1.00", "Hotel": "1.25"}
+        },
+        "Standard": {
+          "transport": {"Shared": "0.95", "Private": "1.12"},
+          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.20"}
+        },
+        "Premium": {
+          "transport": {"Private": "1.00"},
+          "accommodation": {"Hotel": "1.00", "Resort": "1.40"}
+        }
+      },
+      "sample_activities": ["Kalam valley viewpoint", "Mahodand Lake visit", "pine forest walk"],
+      "itinerary_notes": "Illustrative suggestions only; verify weather, access, and permits where applicable."
+    },
+    {
+      "id": "hunza",
+      "name": "Hunza",
+      "region": "Gilgit-Baltistan",
+      "category": "Mountains",
+      "transportation_cost_per_person": "12000.00",
+      "accommodation_cost_per_room_per_night": "12000.00",
+      "food_cost_per_person_per_day": "1800.00",
+      "activities_cost_per_trip": "9000.00",
+      "miscellaneous_cost_per_trip": "4000.00",
+      "room_capacity": 3,
+      "travel_options": {
+        "Budget": {
+          "transport": {"Public": "0.90", "Shared": "1.00", "Private": "1.35"},
+          "accommodation": {"Hostel": "0.85", "Guesthouse": "1.00", "Hotel": "1.25"}
+        },
+        "Standard": {
+          "transport": {"Shared": "0.95", "Private": "1.15"},
+          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.22"}
+        },
+        "Premium": {
+          "transport": {"Private": "1.00"},
+          "accommodation": {"Hotel": "1.00", "Resort": "1.45"}
+        }
+      },
+      "sample_activities": ["Karimabad viewpoint", "Altit Fort exterior visit", "local cultural walk"],
+      "itinerary_notes": "Illustrative suggestions only; verify route conditions and site opening information."
+    },
+    {
+      "id": "skardu",
+      "name": "Skardu",
+      "region": "Gilgit-Baltistan",
+      "category": "Lakes & Nature",
+      "transportation_cost_per_person": "14000.00",
+      "accommodation_cost_per_room_per_night": "13000.00",
+      "food_cost_per_person_per_day": "1900.00",
+      "activities_cost_per_trip": "10000.00",
+      "miscellaneous_cost_per_trip": "4500.00",
+      "room_capacity": 3,
+      "travel_options": {
+        "Budget": {
+          "transport": {"Public": "0.90", "Shared": "1.00", "Private": "1.35"},
+          "accommodation": {"Hostel": "0.85", "Guesthouse": "1.00", "Hotel": "1.25"}
+        },
+        "Standard": {
+          "transport": {"Shared": "0.95", "Private": "1.15"},
+          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.22"}
+        },
+        "Premium": {
+          "transport": {"Private": "1.00"},
+          "accommodation": {"Hotel": "1.00", "Resort": "1.45"}
+        }
+      },
+      "sample_activities": ["Shangrila Lake viewpoint", "Sadpara Lake walk", "local bazaar"],
+      "itinerary_notes": "Illustrative suggestions only; verify flights, road access, and weather."
+    },
+    {
+      "id": "naran",
+      "name": "Naran",
+      "region": "Khyber Pakhtunkhwa",
+      "category": "Lakes & Nature",
+      "transportation_cost_per_person": "6500.00",
+      "accommodation_cost_per_room_per_night": "10000.00",
+      "food_cost_per_person_per_day": "1600.00",
+      "activities_cost_per_trip": "7000.00",
+      "miscellaneous_cost_per_trip": "2500.00",
+      "room_capacity": 4,
+      "travel_options": {
+        "Budget": {
+          "transport": {"Public": "0.88", "Shared": "1.00", "Private": "1.30"},
+          "accommodation": {"Hostel": "0.80", "Guesthouse": "1.00", "Hotel": "1.25"}
+        },
+        "Standard": {
+          "transport": {"Shared": "0.95", "Private": "1.12"},
+          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.22"}
+        },
+        "Premium": {
+          "transport": {"Private": "1.00"},
+          "accommodation": {"Hotel": "1.00", "Resort": "1.40"}
+        }
+      },
+      "sample_activities": ["Naran bazaar", "Saif-ul-Maluk viewpoint", "riverside walk"],
+      "itinerary_notes": "Illustrative suggestions only; verify seasonal access and road conditions."
+    },
+    {
+      "id": "lahore",
+      "name": "Lahore",
+      "region": "Punjab",
+      "category": "Historical Places",
+      "transportation_cost_per_person": "2000.00",
+      "accommodation_cost_per_room_per_night": "7000.00",
+      "food_cost_per_person_per_day": "1500.00",
+      "activities_cost_per_trip": "4000.00",
+      "miscellaneous_cost_per_trip": "1500.00",
+      "room_capacity": 4,
+      "travel_options": {
+        "Budget": {
+          "transport": {"Public": "0.85", "Shared": "1.00", "Private": "1.40"},
+          "accommodation": {"Hostel": "0.75", "Guesthouse": "1.00", "Hotel": "1.30"}
+        },
+        "Standard": {
+          "transport": {"Shared": "0.95", "Private": "1.15"},
+          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.25"}
+        },
+        "Premium": {
+          "transport": {"Private": "1.00"},
+          "accommodation": {"Hotel": "1.00", "Resort": "1.50"}
+        }
+      },
+      "sample_activities": ["Lahore Fort exterior visit", "Badshahi Mosque exterior visit", "Anarkali bazaar"],
+      "itinerary_notes": "Illustrative suggestions only; verify opening hours and tickets independently."
+    },
+    {
+      "id": "islamabad",
+      "name": "Islamabad",
+      "region": "Islamabad Capital Territory",
+      "category": "Historical Places",
+      "transportation_cost_per_person": "1800.00",
+      "accommodation_cost_per_room_per_night": "8000.00",
+      "food_cost_per_person_per_day": "1600.00",
+      "activities_cost_per_trip": "3500.00",
+      "miscellaneous_cost_per_trip": "1200.00",
+      "room_capacity": 4,
+      "travel_options": {
+        "Budget": {
+          "transport": {"Public": "0.85", "Shared": "1.00", "Private": "1.35"},
+          "accommodation": {"Hostel": "0.78", "Guesthouse": "1.00", "Hotel": "1.28"}
+        },
+        "Standard": {
+          "transport": {"Shared": "0.95", "Private": "1.12"},
+          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.22"}
+        },
+        "Premium": {
+          "transport": {"Private": "1.00"},
+          "accommodation": {"Hotel": "1.00", "Resort": "1.45"}
+        }
+      },
+      "sample_activities": ["Faisal Mosque exterior visit", "Daman-e-Koh viewpoint", "Pakistan Monument exterior visit"],
+      "itinerary_notes": "Illustrative suggestions only; verify opening hours and local transport options."
+    }
+  ]
+}
