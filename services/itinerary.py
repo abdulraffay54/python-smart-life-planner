@@ -24,10 +24,16 @@ class ItineraryGenerator:
             items.append(f"Sightseeing/activity: {activity}.")
 
             if inputs.nights > 0 and day <= inputs.nights:
-                items.append(
-                    f"Overnight stay in {destination.name} "
-                    f"({inputs.accommodation_preference} accommodation)."
-                )
+                if day == inputs.days:
+                    items.append(
+                        f"Final night in {destination.name} "
+                        f"({inputs.accommodation_preference} accommodation), then check out."
+                    )
+                else:
+                    items.append(
+                        f"Overnight stay in {destination.name} "
+                        f"({inputs.accommodation_preference} accommodation)."
+                    )
             if day == inputs.days:
                 items.append(f"Return journey to {inputs.departure_city}.")
             itinerary.append(
