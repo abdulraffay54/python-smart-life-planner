@@ -35,12 +35,11 @@ class TripOptimizer:
             if key in seen:
                 continue
             seen.add(key)
-            result = self._evaluate(candidate, base, index)
-            if result is not None:
-                evaluated.append(result)
+            evaluated.append(self._evaluate(candidate, base, index))
 
-        evaluated.sort(key=lambda item: self._rank_key(item, base))
         feasible = [item for item in evaluated if item["feasible"]]
+        feasible.sort(key=lambda item: self._rank_key(item, base))
+        infeasible = [item for item in evaluated if not item["feasible"]]
         candidate_totals = [
             to_decimal(item["costs"]["total"], "total") for item in feasible
         ]
@@ -69,11 +68,9 @@ class TripOptimizer:
                     else None
                 ),
             },
-            "maximum_feasible_travellers": (
-                max(item["inputs"]["travellers"] for item in feasible) if feasible else None
-            ),
+            "maximum_feasible_travellers": self._maximum_traveller_reduction(feasible, base),
             "alternatives": feasible,
-            "infeasible_attempts": len(evaluated) - len(feasible),
+            "infeasible_attempts": len(infeasible),
             "messages": messages,
         }
 
@@ -119,20 +116,36 @@ class TripOptimizer:
             return destinations
         return [item for item in destinations if item.category == base.destination_type]
 
-    def _evaluate(self, candidate: dict, base: TripInputs, index: int) -> dict | None:
+    @staticmethod
+    def _maximum_traveller_reduction(feasible: list[dict], base: TripInputs) -> int | None:
+        """Report the best traveller-only reduction, not a preference swap at the original count."""
+        reduced = [
+            item["inputs"]["travellers"]
+            for item in feasible
+            if set(item["changes"]) == {"travellers"}
+            and item["inputs"]["travellers"] < base.travellers
+        ]
+        return max(reduced) if reduced else None
+
+    def _evaluate(self, candidate: dict, base: TripInputs, index: int) -> dict:
+        candidate_id = f"opt-{index:03d}"
         try:
             estimate = self.planner.build_estimate(candidate)
-        except ValidationError:
-            return None
-        if estimate["feasibility"]["status"] == OVER_BUDGET:
-            return None
+        except ValidationError as exc:
+            return {
+                "candidate_id": candidate_id,
+                "inputs": candidate,
+                "feasible": False,
+                "reason": exc.message,
+            }
+        over_budget = estimate["feasibility"]["status"] == OVER_BUDGET
         changes = {}
         base_dict = base.to_dict()
         for key in base_dict:
             if base_dict[key] != estimate["inputs"][key]:
                 changes[key] = {"from": base_dict[key], "to": estimate["inputs"][key]}
         return {
-            "candidate_id": f"opt-{index:03d}",
+            "candidate_id": candidate_id,
             "inputs": estimate["inputs"],
             "destination": estimate["destination"],
             "costs": estimate["costs"],
@@ -140,7 +153,8 @@ class TripOptimizer:
             "itinerary": estimate["itinerary"],
             "changes": changes,
             "preserved": [key for key in base_dict if key not in changes],
-            "feasible": True,
+            "feasible": not over_budget,
+            "reason": "Estimated cost exceeds the available budget." if over_budget else None,
         }
 
     def _rank_key(self, candidate: dict, base: TripInputs) -> RankingKey:
