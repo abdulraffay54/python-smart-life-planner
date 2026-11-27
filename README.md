@@ -124,6 +124,7 @@ cli/menu.py             Main menu and both module submenus
 static/css/styles.css   Responsive styling
 static/js/*.js          API client and view controllers (vanilla JS)
 tests/                  pytest modules and isolated fixtures
+docs/                   Sample PDF screenshots for this README
 requirements.txt        pytest, reportlab, Flask
 ```
 
@@ -257,8 +258,8 @@ Supported limits (configurable): **1–50 travellers**, **1–30 days**, and **0
 - `unallocated = available_amount - planned_total` (negative is flagged as over-allocated, not rejected)
 - `remaining_cash = available_amount - actual_total`
 - `explicit_savings = sum(expenses in categories marked as savings transfers)`
-- `savings = explicit_savings + max(remaining_cash, 0)` — positive unspent cash counts as savings; explicit transfers are counted once in actual outflow and once as savings, never as both an expense and a duplicate transfer
-- `savings_percentage = savings / available_amount × 100`
+- `savings = min(explicit_savings + max(remaining_cash, 0), available_amount)` — positive unspent cash counts as savings; explicit transfers are counted once in actual outflow and once as savings, never as both an expense and a duplicate transfer. The result is capped at the available amount so the percentage cannot exceed 100%, while `remaining_cash` still reports any overspending accurately.
+- `savings_percentage = savings / available_amount × 100` (maximum `100.00`)
 - Category and overall overspending are flagged independently; actual spending may exceed allocations and is reported accurately.
 - Deleting a category with expenses requires reassignment to another category or archiving it (keeps history but marks it inactive).
 
@@ -271,7 +272,7 @@ When a plan is over budget, `TripOptimizer` builds candidates from the **same co
 3. Switch destination (respecting the chosen destination type).
 4. Change travel category, transportation, and accommodation preferences within that destination's options.
 
-Every candidate is recalculated in full; only complete costs **including emergency allowance** at or below the budget are shown as feasible. Results are ranked deterministically by: preserved destination preference, fewer travellers lost, fewer days lost, fewer nights lost, lower total cost, higher remaining budget, then stable ID/option tie-breakers. The output also reports minimum required budget, additional budget needed, maximum feasible traveller count, changed vs preserved fields, and the count of infeasible attempts. If nothing fits, the user is told the only path is to increase the budget.
+Every candidate is recalculated in full; only complete costs **including emergency allowance** at or below the budget are shown as feasible. Results are ranked deterministically by **lowest total cost first**, then preserved destination preference, fewer travellers lost, fewer days lost, fewer nights lost, higher remaining budget, and stable destination/option/candidate ID tie-breakers. The output also reports minimum required budget, additional budget needed, changed vs preserved fields, and the count of infeasible attempts. `maximum_feasible_travellers` is the best **traveller-only** reduction, never a preference swap that keeps the original traveller count. If nothing fits, the user is told the only path is to increase the budget.
 
 Editing a saved trip produces a before/after preview with all changed fields and recalculated totals/feasibility. Only an explicit `confirm=True` writes a new revision; cancel, refresh, or exit leaves the original record untouched.
 
@@ -350,6 +351,14 @@ Trip PDF includes heading/title, report ID and generation timestamp, destination
 
 To view a generated report: open `reports/<filename>.pdf`, or click its link in **Previous Reports**.
 
+### Sample report screenshots
+
+First pages rendered from production PDF output with PyMuPDF (rendering is only used for these images; the app itself needs only ReportLab):
+
+| Trip report | Budget report |
+| --- | --- |
+| ![Sample trip PDF first page](docs/sample-trip-report.png) | ![Sample budget PDF first page](docs/sample-budget-report.png) |
+
 ## 12. OOP and Python concepts
 
 Classes with distinct responsibilities: `Destination`, `TripInputs`, `CostBreakdown`, `Trip`, `Expense`, `Category`, `Budget`, `DeveloperProfile`, `ReportMetadata`; `TripPlanner`, `TripCostCalculator`, `TripFeasibilityChecker`, `TripOptimizer`, `ItineraryGenerator`, `MonthlyBudgetManager`, `ReportService`; abstract `ReportGenerator` with concrete `PDFReportGenerator`; `SmartLifePlanner` facade; repository classes in `utils/data_manager.py`; `CommandLineInterface` and input helpers.
@@ -366,22 +375,22 @@ Modules:
 
 | Module | Coverage |
 | --- | --- |
-| `test_validators.py` | Invalid/valid budgets, counts, dates, months, emails, categories, formatting |
+| `test_validators.py` | Invalid/valid budgets, counts, dates, months (including year `0000`), emails, categories, formatting |
 | `test_trip_calculator.py` | Full formula, zero nights, room-capacity boundaries, multipliers, allowance configuration |
 | `test_feasibility_checker.py` | Exact budget, ±1 PKR, insufficient budget, allowance flipping feasibility |
-| `test_itinerary.py` | One-day/zero-night and multi-day itineraries |
+| `test_itinerary.py` | One-day/zero-night, multi-day, and `nights == days` final-night wording |
 | `test_trip_planner.py` | Persistence, auto-destination, preview/cancel/confirm, repeated edits, deletion |
-| `test_trip_optimizer.py` | Budget increase, all optimization axes, ranking, max travellers, no-solution case |
-| `test_budget_manager.py` | CRUD, duplicates, savings, overspending, category reassignment/archive |
-| `test_data_manager.py` | Missing/empty/corrupt JSON, safe writes, duplicate IDs, catalogue validation |
-| `test_api.py` | Health/index, estimate isolation, CRUD, confirmation gates, error mapping, PDF download |
-| `test_cli.py` | Input helper retries, menus, error display, CLI/web entry-point behaviour |
-| `test_pdf_generator.py` | PDF content, totals, footer on every page, unique filenames, failure handling |
+| `test_trip_optimizer.py` | Budget increase, all axes, affordability-first ranking, infeasible attempts, traveller-only maximum, no-solution |
+| `test_budget_manager.py` | CRUD, duplicates, status gate, savings cap, overspending, category reassignment/archive |
+| `test_data_manager.py` | Missing/empty/corrupt JSON, safe writes, duplicate IDs/months, deep trip/report validation |
+| `test_api.py` | Health/index, estimate isolation, CRUD, direct-status rejection, confirmation gates, error mapping, PDF download |
+| `test_cli.py` | Input retries, menus, PDF/decline and delete confirmation gates, absolute report paths, entry points |
+| `test_pdf_generator.py` | PDF content, destination display name, PKR formatting, metadata validation, footers, unique filenames, failure handling |
 
 Result of the most recent full run:
 
 ```text
-134 passed
+151 passed
 ```
 
 Tests use `tmp_path`-isolated roots and never touch real user data.
