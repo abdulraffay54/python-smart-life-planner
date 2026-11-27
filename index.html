@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Life Planner</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>Smart Life Planner</h1>
+      <p>Pakistan Trip Planner &amp; Monthly Budget Manager</p>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button type="button" data-view="dashboard">Dashboard</button>
+      <button type="button" data-view="trips">Trip Planner</button>
+      <button type="button" data-view="budgets">Budget Manager</button>
+      <button type="button" data-view="reports">Previous Reports</button>
+      <button type="button" data-view="developer">Developer</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="globalStatus" class="status" role="status" aria-live="polite"></div>
+
+    <section id="view-dashboard" class="view">
+      <h2>Dashboard</h2>
+      <div class="cards" id="dashboardCards">
+        <p class="muted">Loading dashboard…</p>
+      </div>
+      <div class="panel">
+        <h3>Get started</h3>
+        <p>Plan a trip or create this month's budget. Saved records are shared by the CLI and this browser UI.</p>
+        <button type="button" data-view="trips">Open Trip Planner</button>
+        <button type="button" data-view="budgets">Open Budget Manager</button>
+      </div>
+    </section>
+
+    <section id="view-trips" class="view hidden">
+      <h2>Pakistan Trip Planner</h2>
+      <p id="tripDisclaimer" class="muted"></p>
+      <form id="tripForm" class="form-grid">
+        <label>Available budget (PKR)<input id="tripBudget" name="budget" type="number" min="1" step="0.01" required></label>
+        <label>Travellers<input id="tripTravellers" name="travellers" type="number" min="1" max="50" required></label>
+        <label>Destination type<select id="tripDestinationType" name="destination_type"></select></label>
+        <label>Destination<select id="tripDestination" name="destination_id"></select></label>
+        <label>Departure city<input id="tripDeparture" name="departure_city" type="text" required></label>
+        <label>Days<input id="tripDays" name="days" type="number" min="1" max="30" required></label>
+        <label>Nights<input id="tripNights" name="nights" type="number" min="0" required></label>
+        <label>Travel category<select id="tripCategory" name="travel_category"></select></label>
+        <label>Transportation<select id="tripTransport" name="transportation_preference"></select></label>
+        <label>Accommodation<select id="tripAccommodation" name="accommodation_preference"></select></label>
+        <div class="form-actions">
+          <button id="estimateTripBtn" type="submit">Estimate</button>
+          <button id="optimizeTripBtn" type="button">Calculate alternatives</button>
+          <button id="saveTripBtn" type="button">Confirm &amp; save trip</button>
+          <button id="cancelTripEditBtn" type="button" class="secondary hidden">Cancel edit</button>
+        </div>
+      </form>
+
+      <div id="tripStatus" class="status" role="status" aria-live="polite"></div>
+      <div id="tripComparison" class="comparison hidden"></div>
+      <button id="confirmTripEditBtn" type="button" class="hidden">Confirm changes</button>
+
+      <div class="panel">
+        <h3>Estimate</h3>
+        <div id="tripEstimate" class="placeholder">Submit the form to see a cost breakdown.</div>
+      </div>
+      <div class="panel">
+        <h3>Alternatives</h3>
+        <div id="tripAlternatives" class="placeholder">Calculate alternatives when a plan is over budget.</div>
+      </div>
+      <div class="panel">
+        <h3>Itinerary</h3>
+        <div id="tripItinerary" class="placeholder">An itinerary appears after estimation.</div>
+      </div>
+      <div class="panel">
+        <h3>Saved trips</h3>
+        <div id="savedTrips" class="placeholder">No saved trips yet.</div>
+      </div>
+    </section>
+
+    <section id="view-budgets" class="view hidden">
+      <h2>Monthly Budget Manager</h2>
+      <div class="panel">
+        <h3>Create monthly budget</h3>
+        <form id="budgetCreateForm" class="form-grid">
+          <label>Month (YYYY-MM)<input id="budgetMonth" type="text" placeholder="2026-11" required></label>
+          <label>Budget type<select id="budgetType"></select></label>
+          <label>Available amount (PKR)<input id="budgetAmount" type="number" min="1" step="0.01" required></label>
+          <div class="form-actions"><button type="submit">Create budget</button></div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Select budget</h3>
+        <div class="inline">
+          <select id="budgetSelect" aria-label="Saved budgets"></select>
+          <button id="confirmBudgetBtn" type="button">Confirm for report</button>
+          <button id="deleteBudgetBtn" type="button" class="danger">Delete budget</button>
+        </div>
+      </div>
+
+      <div id="budgetStatus" class="status" role="status" aria-live="polite"></div>
+
+      <div class="panel">
+        <h3>Categories</h3>
+        <form id="categoryForm" class="form-grid">
+          <label>Category name<input id="categoryName" type="text" required></label>
+          <label>Planned amount (PKR)<input id="categoryPlanned" type="number" min="0" step="0.01" value="0"></label>
+          <label class="checkbox"><input id="categorySavings" type="checkbox"> Savings transfer</label>
+          <div class="form-actions">
+            <button id="categorySubmitBtn" type="submit">Add category</button>
+            <button id="cancelCategoryBtn" type="button" class="secondary hidden">Cancel edit</button>
+          </div>
+        </form>
+        <div id="categoryList" class="placeholder">Create or select a budget to manage categories.</div>
+      </div>
+
+      <div class="panel">
+        <h3>Expenses</h3>
+        <form id="expenseForm" class="form-grid">
+          <label>Category<select id="expenseCategory"></select></label>
+          <label>Description<input id="expenseDescription" type="text" required></label>
+          <label>Amount (PKR)<input id="expenseAmount" type="number" min="0" step="0.01" required></label>
+          <label>Date<input id="expenseDate" type="date" required></label>
+          <div class="form-actions">
+            <button id="expenseSubmitBtn" type="submit">Add expense</button>
+            <button id="cancelExpenseBtn" type="button" class="secondary hidden">Cancel edit</button>
+          </div>
+        </form>
+        <div id="expenseList" class="placeholder">No expenses yet.</div>
+      </div>
+
+      <div class="panel">
+        <h3>Monthly summary</h3>
+        <div id="budgetSummary" class="placeholder">Create or select a budget to see a summary.</div>
+        <button id="budgetReportBtn" type="button">Generate monthly PDF</button>
+      </div>
+
+      <div class="panel">
+        <h3>Budget history</h3>
+        <div id="budgetHistory" class="placeholder">No budgets yet.</div>
+      </div>
+    </section>
+
+    <section id="view-reports" class="view hidden">
+      <h2>Previous Reports</h2>
+      <button id="refreshReportsBtn" type="button">Refresh</button>
+      <div id="reportsList" class="placeholder">Loading reports…</div>
+    </section>
+
+    <section id="view-developer" class="view hidden">
+      <h2>Developer Information</h2>
+      <div id="developerInfo" class="placeholder">Loading developer information…</div>
+    </section>
+  </main>
+
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
