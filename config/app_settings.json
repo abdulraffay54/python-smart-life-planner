@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "currency": {
+    "code": "PKR",
+    "symbol": "PKR",
+    "decimal_places": 2
+  },
+  "trip_limits": {
+    "min_travellers": 1,
+    "max_travellers": 50,
+    "min_days": 1,
+    "max_days": 30
+  },
+  "emergency_allowance": {
+    "percent": "10.00",
+    "base": "pre_emergency_subtotal"
+  },
+  "web": {
+    "host": "127.0.0.1",
+    "port": 5000
+  },
+  "budget_types": {
+    "Home & Kitchen": [
+      {"name": "Grocery", "treat_as_savings": false},
+      {"name": "Electricity", "treat_as_savings": false},
+      {"name": "Gas", "treat_as_savings": false},
+      {"name": "Water", "treat_as_savings": false},
+      {"name": "Internet", "treat_as_savings": false},
+      {"name": "Rent", "treat_as_savings": false},
+      {"name": "Kitchen supplies", "treat_as_savings": false},
+      {"name": "Medical expenses", "treat_as_savings": false},
+      {"name": "Transportation", "treat_as_savings": false},
+      {"name": "Emergency savings", "treat_as_savings": true},
+      {"name": "Other expenses", "treat_as_savings": false}
+    ],
+    "Personal Finance": [
+      {"name": "Cosmetics and personal care", "treat_as_savings": false},
+      {"name": "Fitness and gym", "treat_as_savings": false},
+      {"name": "Health and medical", "treat_as_savings": false},
+      {"name": "Shopping", "treat_as_savings": false},
+      {"name": "Clothing", "treat_as_savings": false},
+      {"name": "Food and restaurants", "treat_as_savings": false},
+      {"name": "Transportation", "treat_as_savings": false},
+      {"name": "Education", "treat_as_savings": false},
+      {"name": "Entertainment", "treat_as_savings": false},
+      {"name": "Investments and savings", "treat_as_savings": true},
+      {"name": "Other expenses", "treat_as_savings": false}
+    ]
+  }
+}
