@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
-DEMO = ROOT / "demo" / "index.html"
+DEMO = ROOT / "index.html"
 
 BG = "#F6F8FB"
 SURFACE = "#FFFFFF"
@@ -188,7 +188,7 @@ def project_structure():
         (80, 226, 335, 220, "Entry points", [
             "main.py — CLI or --web",
             "app.py — Flask factory",
-            "index.html — root UI page",
+            "index.html — standalone demo",
         ]),
         (435, 226, 335, 220, "Models", [
             "destination.py", "trip.py", "budget.py", "expense.py",
@@ -221,7 +221,7 @@ def project_structure():
             "README.md — this guide",
             "docs/ — sample report pages",
             "assets/ — README graphics",
-            "demo/index.html — standalone demo",
+            "templates/index.html — Flask UI",
         ]),
     ]
     for x, y, w, h, title, lines in cards:
@@ -245,7 +245,7 @@ def project_structure():
 def program_flow():
     body = ""
     body += card(140, 220, 560, 86, "CLI", ("cli/menu.py",), title_size=20, body_size=16)
-    body += card(900, 220, 560, 86, "Browser", ("index.html + static/js/*",), title_size=20, body_size=16)
+    body += card(900, 220, 560, 86, "Browser", ("templates/index.html + static/js/*",), title_size=20, body_size=16)
     body += arrow(420, 306, 720, 340)
     body += arrow(1180, 306, 880, 340)
     body += card(650, 344, 300, 74, "SmartLifePlanner", (), accent=True, title_size=19)
