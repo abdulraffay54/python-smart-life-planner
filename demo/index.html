@@ -1,153 +1,249 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="soft">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="description" content="Standalone browser demo for the Smart Life Planner trip planner and monthly budget manager.">
 <title>Smart Life Planner - Standalone Browser Demo</title>
 <style>
+  /* Client palette dealt through the Taste skill's `start.mjs brand`; local font stack keeps the demo offline. */
   :root {
-    --navy: #081222;
-    --navy-2: #0e1f36;
-    --panel: #162b47;
-    --panel-2: #1d385b;
-    --line: #34506f;
-    --text: #f0f6fc;
-    --muted: #a5b8d0;
-    --teal: #2acda5;
-    --blue: #5299ff;
-    --orange: #ffb24c;
-    --green: #53d68b;
-    --red: #ff7474;
-    --dark: #0c1d2d;
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --ink: #10243a;
+    --muted: #3f5063;
+    --line: #d9e2ea;
+    --line-soft: #eaf0f5;
+    --accent: #0e7c72;
+    --accent-text: #0b5751;
+    --accent-soft: #e7f4f1;
+    --ok: #125737;
+    --ok-soft: #e9f5ee;
+    --warn: #6d4200;
+    --warn-soft: #fff5e2;
+    --bad: #8f1d16;
+    --bad-soft: #fdecea;
+    --info: #17446f;
+    --info-soft: #eaf2fb;
+    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px;
+    --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+    --r-sm: 6px; --r-md: 8px; --r-lg: 12px;
+    --ease: cubic-bezier(.2, .8, .2, 1);
   }
-  * { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: auto; }
   body {
     margin: 0;
     min-height: 100vh;
-    background: linear-gradient(160deg, var(--navy), var(--navy-2));
-    color: var(--text);
-    font-family: "Segoe UI", Arial, sans-serif;
-    line-height: 1.5;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 16px/1.5 "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
-  a { color: var(--teal); }
-  header.topbar {
-    padding: 28px clamp(18px, 4vw, 64px) 22px;
-    border-bottom: 1px solid var(--line);
-    background: rgba(8, 18, 34, .72);
+  .wrap { width: min(100% - 80px, 1280px); margin-inline: auto; }
+  a { color: var(--accent-text); }
+  .skip-link {
+    position: absolute; top: -60px; left: 80px; z-index: 20;
+    padding: 10px 16px; background: var(--ink); color: #fff; border-radius: var(--r-sm);
   }
-  header.topbar h1 { margin: 0; font-size: clamp(28px, 4vw, 46px); letter-spacing: -.02em; }
-  header.topbar p { margin: 8px 0 0; color: var(--muted); max-width: 900px; }
-  .eyebrow { color: var(--teal); font-weight: 700; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; }
-  main { padding: 24px clamp(18px, 4vw, 64px) 64px; max-width: 1500px; margin: 0 auto; }
-  .notice, .card, .panel {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 20px;
+  .skip-link:focus { top: 8px; }
+  .app-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .app-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); padding: var(--s-4) 0; }
+  .brand { display: flex; align-items: center; gap: var(--s-3); }
+  .brand__mark {
+    display: grid; place-items: center; width: 40px; height: 40px;
+    border-radius: var(--r-sm); background: var(--ink); color: #fff;
+    font-size: 14px; font-weight: 600; letter-spacing: .04em;
   }
+  .brand__name { font-size: 18px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+  .brand__meta { color: var(--muted); font-size: 13px; }
+  .header-note { color: var(--muted); font-size: 13px; text-align: right; }
+  .header-note strong { display: block; color: var(--ink); font-weight: 600; font-size: 14px; }
+  .intro { padding: var(--s-7) 0; }
+  .eyebrow {
+    margin: 0 0 var(--s-3); color: var(--accent-text);
+    font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  }
+  .intro h1 { margin: 0; font-size: clamp(30px, 3vw, 40px); line-height: 1.15; letter-spacing: -.025em; font-weight: 500; }
+  .intro p { margin: var(--s-3) 0 0; max-width: 760px; color: var(--muted); font-size: 17px; line-height: 1.55; }
+  .intro-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); margin-top: var(--s-5); }
+  .intro-facts div { padding-top: var(--s-3); border-top: 1px solid var(--line); }
+  .intro-facts dt { color: var(--muted); font-size: 13px; }
+  .intro-facts dd { margin: 2px 0 0; font-size: 15px; font-weight: 600; }
+  main { padding-bottom: var(--s-8); }
   .notice {
-    display: flex; gap: 16px; align-items: flex-start; justify-content: space-between;
-    border-left: 5px solid var(--orange); background: #202c3f; margin-bottom: 20px;
+    display: flex; gap: var(--s-5); align-items: flex-start; justify-content: space-between;
+    padding: var(--s-4) var(--s-5); background: var(--warn-soft);
+    border: 1px solid #ead7b0; border-left: 3px solid var(--warn); border-radius: var(--r-md);
   }
-  .notice strong { color: var(--orange); }
-  .notice p { margin: 4px 0 0; color: var(--muted); }
-  .notice-actions { display: flex; gap: 10px; flex-wrap: wrap; flex-shrink: 0; }
-  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .notice strong { display: block; font-size: 15px; }
+  .notice p { margin: var(--s-1) 0 0; color: var(--muted); font-size: 16px; max-width: 760px; }
+  .notice-actions { display: flex; gap: var(--s-2); flex-wrap: wrap; flex-shrink: 0; }
+  .tabs { display: flex; gap: var(--s-2); flex-wrap: wrap; margin: var(--s-4) 0 var(--s-3); }
   .tab {
-    border: 1px solid var(--line); background: var(--panel); color: var(--text);
-    border-radius: 999px; padding: 10px 20px; font-size: 16px; font-weight: 700; cursor: pointer;
+    min-height: 44px; padding: 0 var(--s-4); border: 1px solid var(--line);
+    background: var(--surface); color: var(--muted); font: inherit; font-size: 15px; font-weight: 600;
+    cursor: pointer; border-radius: var(--r-sm);
   }
-  .tab[aria-selected="true"] { background: var(--teal); color: var(--dark); border-color: var(--teal); }
-  .tab-panel[hidden] { display: none !important; }
-  .grid { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(360px, 1.05fr); gap: 18px; margin-bottom: 18px; }
+  .tab:hover:not([aria-selected="true"]) { color: var(--ink); background: #eef3f7; border-color: #b9c8d6; }
+  .tab[aria-selected="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tab-panel[hidden], [hidden] { display: none !important; }
+  .tab-panel { padding: var(--s-4) 0 var(--s-6); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--s-5); margin-bottom: var(--s-5); align-items: start; }
   .grid.single { grid-template-columns: 1fr; }
-  .card h2, .panel h2 { margin: 0 0 14px; font-size: 21px; }
-  .card h3, .panel h3 { margin: 18px 0 10px; font-size: 17px; color: var(--muted); }
-  .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--r-lg); padding: var(--s-5);
+  }
+  .card h2 { margin: 0 0 var(--s-2); font-size: 20px; font-weight: 600; letter-spacing: -.015em; line-height: 1.3; }
+  .card h3 { margin: var(--s-5) 0 var(--s-3); font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .helper { color: var(--muted); font-size: 16px; line-height: 1.5; margin: var(--s-1) 0 0; }
+  .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+  label { display: block; color: var(--muted); font-size: 13px; font-weight: 600; margin-bottom: var(--s-2); }
   input, select {
-    width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--line);
-    background: #10213a; color: var(--text); font: inherit; font-size: 15px;
+    width: 100%; min-height: 44px; padding: 0 var(--s-3);
+    border: 1px solid var(--line); border-radius: var(--r-sm);
+    background: var(--surface); color: var(--ink); font: inherit; font-size: 15px;
   }
-  input:focus, select:focus, button:focus-visible { outline: 3px solid rgba(42, 205, 165, .55); outline-offset: 2px; }
-  input[type="checkbox"] { width: auto; margin-right: 8px; }
-  .checkbox-label { display: flex; align-items: center; color: var(--text); }
-  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  input:hover, select:hover { border-color: #b9c8d6; }
+  input:focus, select:focus { outline: 3px solid var(--accent-soft); outline-offset: 1px; border-color: var(--accent); }
+  input::placeholder { color: #8a99a8; }
+  input[type="checkbox"] { width: 18px; min-height: 18px; height: 18px; margin: 0 var(--s-2) 0 0; accent-color: var(--accent); }
+  .checkbox-label { display: flex; align-items: center; color: var(--ink); font-size: 14px; font-weight: 400; min-height: 44px; }
+  .actions { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-top: var(--s-5); }
   button {
-    border-radius: 9px; border: 1px solid var(--line); padding: 10px 16px;
-    font: inherit; font-weight: 700; cursor: pointer; background: var(--panel-2); color: var(--text);
+    min-height: 44px; padding: 0 var(--s-4);
+    border: 1px solid var(--line); border-radius: var(--r-sm);
+    background: var(--surface); color: var(--ink);
+    font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 150ms var(--ease);
   }
-  button:hover:not(:disabled) { filter: brightness(1.12); }
-  button:disabled { opacity: .45; cursor: not-allowed; }
-  button.primary { background: var(--teal); color: var(--dark); border-color: var(--teal); }
-  button.warn { background: #4a3333; border-color: var(--red); color: #ffd7d7; }
-  button.small { padding: 6px 10px; font-size: 13px; }
-  .message { margin-top: 14px; min-height: 24px; padding: 10px 12px; border-radius: 9px; background: #10213a; color: var(--muted); font-size: 14px; }
-  .message.ok { color: var(--green); border: 1px solid rgba(83, 214, 139, .45); }
-  .message.error { color: var(--red); border: 1px solid rgba(255, 116, 116, .45); }
-  .message.info { color: var(--blue); border: 1px solid rgba(82, 153, 255, .45); }
-  .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
-  .chip.ok { background: rgba(83, 214, 139, .15); color: var(--green); border: 1px solid var(--green); }
-  .chip.warn { background: rgba(255, 178, 76, .15); color: var(--orange); border: 1px solid var(--orange); }
-  .chip.bad { background: rgba(255, 116, 116, .15); color: var(--red); border: 1px solid var(--red); }
-  .chip.info { background: rgba(82, 153, 255, .15); color: var(--blue); border: 1px solid var(--blue); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid rgba(52, 80, 111, .7); vertical-align: top; }
-  th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .table-wrap { max-height: 430px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
-  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-  .metric { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  button:hover:not(:disabled) { background: #eef3f7; border-color: #b9c8d6; transform: translateY(-1px); }
+  button:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  button.primary, .tab[aria-selected="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover:not(:disabled) { background: #0b6b63; border-color: #0b6b63; }
+  button.warn { color: var(--bad); }
+  button.warn:hover:not(:disabled) { background: var(--bad-soft); border-color: #dfa7a1; }
+  button.small { padding: 0 var(--s-4); font-size: 15px; }
+  .message {
+    margin-top: var(--s-4); min-height: 44px; padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line); border-radius: var(--r-sm);
+    background: #fbfdfe; color: var(--muted); font-size: 16px; line-height: 1.45;
+  }
+  .message.ok { color: var(--ok); background: var(--ok-soft); border-color: #b9ddc8; }
+  .message.error { color: var(--bad); background: var(--bad-soft); border-color: #f0b9b4; }
+  .message.info { color: var(--info); background: var(--info-soft); border-color: #bfd5ed; }
+  .chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 var(--s-3); border-radius: var(--r-sm); font-size: 13px; font-weight: 600; border: 1px solid transparent; }
+  .chip.ok { background: var(--ok-soft); color: var(--ok); border-color: #b9ddc8; }
+  .chip.warn { background: var(--warn-soft); color: var(--warn); border-color: #ead7b0; }
+  .chip.bad { background: var(--bad-soft); color: var(--bad); border-color: #f0b9b4; }
+  .chip.info { background: var(--info-soft); color: var(--info); border-color: #bfd5ed; }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { padding: var(--s-3) var(--s-2); text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere; }
+  th { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; }
+  .table-wrap { max-height: 430px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r-sm); }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--s-3); }
+  .metric { padding: var(--s-3) var(--s-4); background: #fbfdfe; border: 1px solid var(--line); border-radius: var(--r-sm); }
   .metric span { display: block; color: var(--muted); font-size: 13px; }
-  .metric strong { display: block; margin-top: 4px; font-size: 20px; font-variant-numeric: tabular-nums; }
-  .metric.accent strong { color: var(--teal); }
-  .metric.good strong { color: var(--green); }
-  .metric.bad strong { color: var(--red); }
-  .result-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .metric strong { display: block; margin-top: var(--s-1); font-size: 19px; line-height: 1.3; font-weight: 600; }
+  .metric.accent strong { color: var(--accent); }
+  .metric.good strong { color: var(--ok); }
+  .metric.bad strong { color: var(--bad); }
+  .result-head { display: flex; justify-content: space-between; gap: var(--s-3); align-items: center; flex-wrap: wrap; margin-bottom: var(--s-3); }
   .result-head h2 { margin: 0; }
-  .helper { color: var(--muted); font-size: 13px; margin-top: 6px; }
-  .day { border-left: 3px solid var(--teal); padding: 8px 12px; margin-bottom: 10px; background: var(--panel-2); border-radius: 8px; }
-  .day h4 { margin: 0 0 6px; }
-  .day ul { margin: 0; padding-left: 20px; font-size: 14px; color: var(--muted); }
-  .empty { color: var(--muted); font-style: italic; padding: 18px 4px; }
-  .formula { background: #10213a; border-radius: 9px; padding: 10px 12px; margin: 8px 0; font-family: Consolas, monospace; font-size: 13px; color: var(--text); overflow-x: auto; }
-  ul.compact { margin: 8px 0; padding-left: 20px; }
-  ul.compact li { margin-bottom: 6px; }
-  footer { border-top: 1px solid var(--line); padding: 20px clamp(18px, 4vw, 64px); color: var(--muted); font-size: 13px; }
-  @media (max-width: 980px) {
+  .day { border-left: 2px solid var(--accent); padding: var(--s-2) var(--s-3); margin-bottom: var(--s-3); background: #fbfdfe; border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+  .day h4 { margin: 0 0 var(--s-2); font-size: 14px; }
+  .day ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: 16px; }
+  .empty { padding: var(--s-6) var(--s-4); color: var(--muted); border: 1px dashed var(--line); border-radius: var(--r-sm); font-size: 16px; }
+  .formula { background: #f8fafc; border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s-3); margin: var(--s-2) 0; font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; overflow-x: auto; }
+  ul.compact { margin: var(--s-2) 0; padding-left: 20px; color: var(--muted); font-size: 16px; }
+  ul.compact li { margin-bottom: var(--s-2); }
+  footer { border-top: 1px solid var(--line); padding: var(--s-5) 0; color: var(--muted); font-size: 13px; }
+  footer .wrap { color: inherit; }
+  @media (max-width: 1024px) {
+    .wrap { width: calc(100% - 48px); }
     .grid { grid-template-columns: 1fr; }
+    .intro-facts { gap: var(--s-4); }
+  }
+  @media (max-width: 700px) {
+    .wrap { width: calc(100% - 32px); }
+    .app-header .wrap { align-items: flex-start; flex-direction: column; gap: var(--s-2); }
+    .header-note { text-align: left; }
+    .intro { padding-top: var(--s-6); padding-bottom: var(--s-6); }
+    .intro-facts { grid-template-columns: 1fr; gap: var(--s-3); }
     .notice { flex-direction: column; }
+    .notice-actions, .actions { width: 100%; }
+    .notice-actions button, .actions button { width: 100%; }
+    .tabs { gap: var(--s-2); }
+    .skip-link { left: 16px; }
+    .tab { padding: 0 var(--s-2); font-size: 13px; }
+    .card { padding: var(--s-4); }
     .field-grid { grid-template-columns: 1fr; }
     .table-wrap { max-height: 360px; }
+  }
+  @media (max-width: 480px) {
+    .metrics { grid-template-columns: 1fr; }
+    .intro h1 { font-size: 28px; }
+    .intro p { font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button { transition: none; }
+    button:hover:not(:disabled), button:active:not(:disabled), .tab:hover { transform: none; }
   }
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="eyebrow">Smart Life Planner / standalone demo</div>
-  <h1>Trip Planner + Monthly Budget Manager</h1>
-  <p>Interactive, single-file demonstration of the repository's validation, calculations, optimization, and confirmation rules. Open this file directly in a browser - no Python server or build step required.</p>
+<header class="app-header">
+  <div class="wrap">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">SL</span>
+      <div>
+        <div class="brand__name">Smart Life Planner</div>
+        <div class="brand__meta">Standalone browser demo</div>
+      </div>
+    </div>
+    <p class="header-note"><strong>Local and offline</strong>Open this file directly in a browser.</p>
+  </div>
 </header>
 
-<main>
-  <section class="notice" aria-label="Demo limitations">
-    <div>
-      <strong>In-memory teaching demo</strong>
-      <p>Data is preloaded from the repository's sample catalogue and calculations mirror the Python services. Refreshing the page restores the sample data. There is no Flask API, JSON file persistence, or PDF file generation here.</p>
-    </div>
-    <div class="notice-actions">
-      <button id="resetSampleBtn" type="button">Reset to sample data</button>
-      <button id="clearAllBtn" type="button" class="warn">Clear all records</button>
-    </div>
+<main id="main">
+  <section class="intro wrap">
+    <p class="eyebrow">Smart Life Planner / standalone demo</p>
+    <h1>Trip Planner + Monthly Budget Manager</h1>
+    <p>Interactive, single-file demonstration of the repository's validation, calculations, optimization, and confirmation rules. Open this file directly in a browser - no Python server or build step required.</p>
+    <dl class="intro-facts">
+      <div><dt>Runs from</dt><dd>One local HTML file</dd></div>
+      <div><dt>Requires</dt><dd>No Python, build, or network</dd></div>
+      <div><dt>State</dt><dd>In memory; resets on refresh</dd></div>
+    </dl>
   </section>
 
-  <nav class="tabs" aria-label="Demo sections">
-    <button class="tab" type="button" data-tab="trip" data-panel="tripPanel" aria-selected="true" aria-controls="tripPanel">Trip Planner</button>
-    <button class="tab" type="button" data-tab="budget" data-panel="budgetPanel" aria-selected="false" aria-controls="budgetPanel">Budget Manager</button>
-    <button class="tab" type="button" data-tab="reference" data-panel="referencePanel" aria-selected="false" aria-controls="referencePanel">Data &amp; Limits</button>
-  </nav>
+  <div class="wrap">
+    <section class="notice" aria-label="Demo limitations">
+      <div>
+        <strong>In-memory teaching demo</strong>
+        <p>Data is preloaded from the repository's sample catalogue and calculations mirror the Python services. Refreshing the page restores the sample data. There is no Flask API, JSON file persistence, or PDF file generation here.</p>
+      </div>
+      <div class="notice-actions">
+        <button id="resetSampleBtn" type="button">Reset to sample data</button>
+        <button id="clearAllBtn" type="button" class="warn">Clear all records</button>
+      </div>
+    </section>
 
-  <section id="tripPanel" class="tab-panel" data-panel="tripPanel">
+    <nav class="tabs" aria-label="Demo sections" role="tablist">
+      <button id="tab-trip" class="tab" type="button" role="tab" data-tab="trip" data-panel="tripPanel" aria-selected="true" aria-controls="tripPanel">Trip Planner</button>
+      <button id="tab-budget" class="tab" type="button" role="tab" data-tab="budget" data-panel="budgetPanel" aria-selected="false" aria-controls="budgetPanel">Budget Manager</button>
+      <button id="tab-reference" class="tab" type="button" role="tab" data-tab="reference" data-panel="referencePanel" aria-selected="false" aria-controls="referencePanel">Data &amp; Limits</button>
+    </nav>
+
+  <section id="tripPanel" class="tab-panel" role="tabpanel" aria-labelledby="tab-trip" data-panel="tripPanel">
     <div class="grid">
       <section class="card">
         <h2>Estimate a trip</h2>
@@ -183,12 +279,12 @@
 
     <div class="grid">
       <section class="card">
-        <h2>Dynamic alternatives</h2>
+        <h2>Trip alternatives</h2>
         <p class="helper">Generated only when the current plan is Over Budget. Every candidate is recalculated with the emergency allowance included and ranked by the same keys as the Python optimizer.</p>
         <div id="alternatives"><p class="empty">No alternatives calculated.</p></div>
       </section>
       <section class="card">
-        <h2>Day-wise itinerary</h2>
+        <h2>Trip itinerary</h2>
         <p class="helper">Illustrative only; the app does not check live timings, tickets, or availability.</p>
         <div id="itinerary"><p class="empty">No itinerary yet.</p></div>
       </section>
@@ -201,7 +297,7 @@
     </section>
   </section>
 
-  <section id="budgetPanel" class="tab-panel" data-panel="budgetPanel" hidden>
+  <section id="budgetPanel" class="tab-panel" role="tabpanel" aria-labelledby="tab-budget" data-panel="budgetPanel" hidden>
     <div class="grid">
       <section class="card">
         <h2>Create a monthly budget</h2>
@@ -259,7 +355,7 @@
     </div>
   </section>
 
-  <section id="referencePanel" class="tab-panel" data-panel="referencePanel" hidden>
+  <section id="referencePanel" class="tab-panel" role="tabpanel" aria-labelledby="tab-reference" data-panel="referencePanel" hidden>
     <div class="grid">
       <section class="card">
         <h2>Loaded settings and catalogue</h2>
@@ -292,9 +388,12 @@
     </div>
     <section class="card"><h2>Current in-memory state</h2><div id="stateSummary"></div></section>
   </section>
+  </div>
 </main>
 
-<footer>Smart Life Planner standalone demo - calculations follow services/trip_calculator.py, services/feasibility_checker.py, services/trip_optimizer.py, models/budget.py, and services/itinerary.py. Destination prices are illustrative.</footer>
+<footer>
+  <div class="wrap">Smart Life Planner standalone demo - calculations follow services/trip_calculator.py, services/feasibility_checker.py, services/trip_optimizer.py, models/budget.py, and services/itinerary.py. Destination prices are illustrative.</div>
+</footer>
 
 <script>
 const DATA = {
