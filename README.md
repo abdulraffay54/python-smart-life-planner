@@ -2,7 +2,7 @@
 
 ![Smart Life Planner banner showing the two modules, Python service layer, and report workflow](assets/00-banner.png)
 
-**Pakistan Trip Planner + Monthly Budget Manager** — one Python application with two front ends: a menu-driven terminal interface and a browser UI served by Flask. Both interfaces call the **same** models, validation, calculations, optimization, JSON persistence, and PDF generation code. A separate [standalone browser demo](demo/index.html) lets you try the core workflows without Python.
+**Pakistan Trip Planner + Monthly Budget Manager** — one Python application with a menu-driven terminal interface and a Flask browser UI. Both call the **same** models, validation, calculations, optimization, JSON persistence, and PDF generation code. A self-contained [browser demo](index.html) at the project root lets you try every terminal module without Python.
 
 ## Contents
 
@@ -85,34 +85,34 @@ python -m pytest -q
 
 ## 4. Browser demo
 
-A self-contained demo lives at `[demo/index.html](demo/index.html)`. It is **not** the production page: the root `[index.html](index.html)` is the Flask-served UI and needs `python main.py --web`. The standalone demo opens directly from disk with no build step, no network access, and no Python runtime.
+The root [`index.html`](index.html) is the self-contained demo: one local HTML file with inline CSS and JavaScript. It is **not** the Flask template — `python main.py --web` serves the production UI from [`templates/index.html`](templates/index.html). The demo opens directly from disk with no build step, no network access, and no Python runtime.
 
-![Standalone browser demo layout with trip form, budget controls, and result cards](assets/08-demo-preview.png)
+![Standalone browser demo with module navigation, dashboard, trip form, budget controls, and result cards](assets/08-demo-preview.png)
 
 Open it directly in a browser, or serve the repository root statically:
 
 ```text
-Option A: double-click demo/index.html (or open file:///.../demo/index.html)
+Option A: double-click index.html (or open file:///.../index.html)
 Option B: python -m http.server 8000
-          then visit http://127.0.0.1:8000/demo/index.html
+          then visit http://127.0.0.1:8000/index.html
 ```
 
-The demo preloads one confirmed sample trip and one draft sample budget derived from the repository's own services. It mirrors the validation limits, destination-specific travel options, cost formulas, feasibility statuses, itinerary wording, optimization ranking, savings cap, and confirmation gates. **Reset to sample data** restores the seed records; **Clear all records** demonstrates empty states; refreshing the page also restores the samples.
+The demo includes every module available in the terminal — **Dashboard**, **Pakistan Trip Planner**, **Monthly Budget Manager**, **Previous Reports**, and **Developer Information** — plus a **Data & Limits** reference tab. It preloads one confirmed sample trip, one draft sample budget, and one sample trip report derived from the repository's own services. It mirrors validation limits, destination-specific travel options, cost formulas, feasibility statuses, itinerary wording, optimization ranking, savings cap, confirmation gates, report metadata, and the developer profile. **Reset to sample data** restores the seed records; **Clear all records** demonstrates empty states; refreshing the page also restores the samples.
 
 Intentional differences from the production app:
 
-- No Flask API, JSON file writes, PDF file generation, or developer-config editing.
+- No Flask API, JSON file writes, or PDF file generation. **Preview report** adds an in-memory report record and preview text (including the developer footer) instead of writing a PDF.
 - State is in memory only; nothing is persisted to `data/` or `reports/`.
 - Corrupt-JSON recovery and deep load validation cannot be exercised in the browser.
+- Developer details are read-only; edit `config/developer.json` in the real app.
 - Destructive confirmations use the browser's native confirm dialog; production CLI/web flows have their own confirmation UI.
-- The report button previews the summary that would be reported; it does not create a PDF.
 
 
 
 ## 5. Architecture — one application, two front ends
 
 ```text
-CLI (cli/menu.py)                Browser (index.html + static/js/*)
+CLI (cli/menu.py)                Browser (templates/index.html + static/js/*)
       |                                        |
       +------------> SmartLifePlanner <--------+
                      (services/smart_life_planner.py)
@@ -134,7 +134,7 @@ CLI (cli/menu.py)                Browser (index.html + static/js/*)
 
 - `app.py` is the Flask app factory. Routes in `web/routes.py` are thin adapters: they parse JSON, call the facade, and return JSON or a PDF file. No business logic is duplicated in JavaScript.
 - `main.py` chooses the interface. The web server never starts in CLI mode.
-- `index.html` lives at the project root (as requested) and is served by Flask with `template_folder` set to the project root. Opening it via `file://` is not supported — use `python main.py --web`.
+- `templates/index.html` is the Flask-served production UI; `app.py` points `template_folder` at `templates/`. The root `index.html` is the offline standalone demo and is not a Flask template.
 - `localStorage` stores only the last selected view. Trips, budgets, expenses, and reports are authoritative only in the Python/JSON layer.
 
 ![Program flow from CLI or browser through validation, calculation, confirmation, JSON persistence, and PDF generation](assets/02-program-flow.png)
@@ -144,7 +144,8 @@ CLI (cli/menu.py)                Browser (index.html + static/js/*)
 ```text
 main.py                 Entry point (CLI by default, --web for browser UI)
 app.py                  Flask application factory
-index.html              Root-level browser UI entry page
+index.html              Self-contained offline browser demo (all modules)
+templates/index.html    Flask browser UI entry page
 config/
   app_settings.json     Currency, limits, emergency %, web host/port, budget types
   developer.json        Public developer profile used in PDF footers
@@ -181,7 +182,6 @@ static/js/*.js          API client and view controllers (vanilla JS)
 tests/                  pytest modules and isolated fixtures
 docs/                   Sample PDF screenshots for this README
 assets/                 PNG diagrams embedded in this README
-demo/index.html         Self-contained browser demo (no Flask/build step)
 requirements.txt        pytest, reportlab, Flask
 ```
 
@@ -529,7 +529,7 @@ Result of the full verification run:
 
 Tests use `tmp_path`-isolated roots and never touch real user data.
 
-Additional verification for this documentation package: all `assets/*.png` links exist, `demo/index.html` contains no build step or external requests, its JavaScript passes `node --check`, and its pure calculation functions reproduce the sample trip total (PKR 43,890.00), optimization counts (61 feasible / 22 infeasible), and budget summary (PKR 32,300.00 savings, 26.92%) from the Python services.
+Additional verification for this documentation package: all `assets/*.png` links exist, the root `index.html` contains no build step or external requests, its JavaScript passes `node --check`, a headless-browser smoke test exercises every module tab and the report/reset/clear flows, and its pure calculation functions reproduce the sample trip total (PKR 43,890.00), optimization counts (61 feasible / 22 infeasible), and budget summary (PKR 32,300.00 savings, 26.92%) from the Python services.
 
 ## 15. Developer configuration
 
