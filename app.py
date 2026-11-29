@@ -13,7 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 def create_app(planner: SmartLifePlanner | None = None) -> Flask:
     app = Flask(
         __name__,
-        template_folder=str(PROJECT_ROOT),
+        template_folder=str(PROJECT_ROOT / "templates"),
         static_folder=str(PROJECT_ROOT / "static"),
         static_url_path="/static",
     )
