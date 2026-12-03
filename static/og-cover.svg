@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Smart Life Planner</title>
+  <desc id="desc">A field-ledger cover with a Pakistan trip route and a monthly budget bar.</desc>
+  <rect width="1200" height="630" fill="#efe9d9"/>
+  <rect x="0" y="0" width="286" height="630" fill="#151510"/>
+  <rect x="286" y="0" width="1" height="630" fill="#000"/>
+
+  <rect x="52" y="54" width="56" height="56" rx="12" fill="#e9de56"/>
+  <text x="80" y="94" fill="#1c1c13" font-family="Georgia, 'Times New Roman', serif" font-size="34" text-anchor="middle">SL</text>
+  <text x="52" y="156" fill="#f4efdf" font-family="Georgia, 'Times New Roman', serif" font-size="31">Smart Life</text>
+  <text x="52" y="190" fill="#f4efdf" font-family="Georgia, 'Times New Roman', serif" font-size="31">Planner</text>
+  <text x="52" y="224" fill="#a8a693" font-family="Arial, Helvetica, sans-serif" font-size="14">Pakistan trips</text>
+  <text x="52" y="245" fill="#a8a693" font-family="Arial, Helvetica, sans-serif" font-size="14">Monthly money</text>
+
+  <line x1="52" y1="506" x2="234" y2="506" stroke="#2c2c22"/>
+  <circle cx="60" cy="540" r="5" fill="#8fce6a"/>
+  <text x="78" y="545" fill="#a8a693" font-family="Arial, Helvetica, sans-serif" font-size="13">Local workspace</text>
+  <text x="52" y="582" fill="#a8a693" font-family="'Courier New', monospace" font-size="12">CLI + browser · JSON</text>
+
+  <text x="354" y="116" fill="#0e4f48" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="1.6">ONE PLANNING DESK</text>
+  <text x="354" y="208" fill="#171712" font-family="Georgia, 'Times New Roman', serif" font-size="76">Price the journey.</text>
+  <text x="354" y="286" fill="#171712" font-family="Georgia, 'Times New Roman', serif" font-size="76">Keep the month.</text>
+  <text x="354" y="346" fill="#4a4b3e" font-family="Arial, Helvetica, sans-serif" font-size="19">Trip estimates, category budgets and report history share one set of records.</text>
+
+  <g fill="none" stroke="#b3a684" stroke-width="2">
+    <path d="M370 468 C 448 408, 524 520, 606 452 S 766 388, 842 448"/>
+  </g>
+  <g fill="#fbf8ef" stroke="#171712" stroke-width="2">
+    <circle cx="370" cy="468" r="9"/>
+    <circle cx="606" cy="452" r="9"/>
+    <circle cx="842" cy="448" r="9"/>
+  </g>
+  <g fill="#0e4f48" font-family="Arial, Helvetica, sans-serif" font-size="13">
+    <text x="354" y="506" text-anchor="middle">Estimate</text>
+    <text x="606" y="490" text-anchor="middle">Compare</text>
+    <text x="842" y="486" text-anchor="middle">Confirm</text>
+  </g>
+
+  <text x="930" y="424" fill="#4a4b3e" font-family="Arial, Helvetica, sans-serif" font-size="13">AVAILABLE</text>
+  <text x="930" y="458" fill="#171712" font-family="'Courier New', monospace" font-size="30">PKR 120,000</text>
+  <rect x="930" y="482" width="204" height="12" rx="6" fill="#d6cbb1"/>
+  <rect x="930" y="482" width="138" height="12" rx="6" fill="#e9de56"/>
+  <circle cx="1068" cy="488" r="9" fill="#151510"/>
+  <text x="930" y="528" fill="#4a4b3e" font-family="Arial, Helvetica, sans-serif" font-size="12">68% planned · 32% free</text>
+
+  <rect x="354" y="560" width="132" height="36" rx="6" fill="#e9de56"/>
+  <text x="420" y="583" fill="#1c1c13" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle">ESTIMATE</text>
+  <text x="506" y="583" fill="#171712" font-family="Arial, Helvetica, sans-serif" font-size="13">No account · no cloud</text>
+</svg>
