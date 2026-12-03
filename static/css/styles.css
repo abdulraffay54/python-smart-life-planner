@@ -211,6 +211,7 @@ html[data-type="software"] .focus :focus-visible { outline-color: var(--accent);
 .rail-link {
   display: flex;
   align-items: center;
+  justify-content: start;
   gap: 11px;
   width: 100%;
   min-height: 44px;
