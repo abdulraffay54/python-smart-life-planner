@@ -123,7 +123,7 @@ The screenshots below show web interface served by `python main.py --web`
 
 
 ## 6. Project structure
-
+```
 project/
 │
 ├── main.py                         # Entry point (CLI by default, --web for browser UI)
@@ -188,6 +188,7 @@ project/
 ├── assets/                         # PNG diagrams embedded in this README
 │
 └── requirements.txt                # pytest, reportlab, Flask
+```
 
 ![Repository structure grouped by entry points, services, models, storage, front ends, tests, and documentation](assets/01-project-structure.png)
 
