@@ -36,6 +36,8 @@ The two modules are:
 
 Destination costs are **illustrative estimates, not guaranteed current market prices**. They live in `data/destinations.json` and should be verified/updated before relying on a plan.
 
+---
+
 ## 2. Features
 
 - Input validation for budgets, traveller counts, days/nights, months, dates, emails, categories, and JSON records.
@@ -48,7 +50,7 @@ Destination costs are **illustrative estimates, not guaranteed current market pr
 - Flask JSON API with consistent error codes and HTTP status mapping.
 - pytest suite covering calculations, boundaries, persistence, API, CLI, and PDFs.
 
-
+---
 
 ## 3. Quick start
 
@@ -81,109 +83,111 @@ Run the tests:
 python -m pytest -q
 ```
 
-
+---
 
 ## 4. Browser demo
 
-The root [`index.html`](index.html) is the self-contained demo: one local HTML file with inline CSS and JavaScript. It is **not** the Flask template — `python main.py --web` serves the production UI from [`templates/index.html`](templates/index.html). The demo opens directly from disk with no build step, no network access, and no Python runtime.
-
-![Standalone browser demo with module navigation, dashboard, trip form, budget controls, and result cards](assets/08-demo-preview.png)
-
-Open it directly in a browser, or serve the repository root statically:
-
 ```text
-Option A: double-click index.html (or open file:///.../index.html)
-Option B: python -m http.server 8000
-          then visit http://127.0.0.1:8000/index.html
+python main.py --web
 ```
 
 The demo includes every module available in the terminal — **Dashboard**, **Pakistan Trip Planner**, **Monthly Budget Manager**, **Previous Reports**, and **Developer Information** — plus a **Data & Limits** reference tab. It preloads one confirmed sample trip, one draft sample budget, and one sample trip report derived from the repository's own services. It mirrors validation limits, destination-specific travel options, cost formulas, feasibility statuses, itinerary wording, optimization ranking, savings cap, confirmation gates, report metadata, and the developer profile. **Reset to sample data** restores the seed records; **Clear all records** demonstrates empty states; refreshing the page also restores the samples.
 
-Intentional differences from the production app:
+### UI preview (production Flask UI)
 
-- No Flask API, JSON file writes, or PDF file generation. **Preview report** adds an in-memory report record and preview text (including the developer footer) instead of writing a PDF.
-- State is in memory only; nothing is persisted to `data/` or `reports/`.
-- Corrupt-JSON recovery and deep load validation cannot be exercised in the browser.
-- Developer details are read-only; edit `config/developer.json` in the real app.
-- Destructive confirmations use the browser's native confirm dialog; production CLI/web flows have their own confirmation UI.
+The screenshots below show web interface served by `python main.py --web`
 
+#### Dashboard 
+![Smart Life Planner dashboard view showing saved trip/budget counts, focus month, spending snapshot, and recent activity](assets/app/dashboard.png)
+
+---
+#### Trip planner 
+ ![Pakistan Trip Planner screen with trip inputs, estimate results, and itinerary/optimization areas](assets/app/trip-planner.png)
+
+---
+#### Monthly Budget Manager
+![Monthly Budget Manager screen with budget setup, categories, expenses, and summary](assets/app/budget-manager.png)
+
+---
 
 
 ## 5. Architecture — one application, two front ends
 
-```text
-CLI (cli/menu.py)                Browser (templates/index.html + static/js/*)
-      |                                        |
-      +------------> SmartLifePlanner <--------+
-                     (services/smart_life_planner.py)
-                                |
-        +-----------------------+------------------------+
-        |                       |                        |
- TripPlanner /           MonthlyBudgetManager       ReportService
- TripCostCalculator         Budget + Expense          PDFReportGenerator
- TripFeasibilityChecker     (aggregation)
- TripOptimizer
- ItineraryGenerator
-        |                       |                        |
-        +-----------------------+------------------------+
-                     utils/data_manager.py
-            (validated JSON repositories, safe writes)
-                                |
-        data/*.json   config/*.json   reports/*.pdf
-```
+![Program flow from CLI or browser through validation, calculation, confirmation, JSON persistence, and PDF generation](assets/02-program-flow.png)
 
 - `app.py` is the Flask app factory. Routes in `web/routes.py` are thin adapters: they parse JSON, call the facade, and return JSON or a PDF file. No business logic is duplicated in JavaScript.
 - `main.py` chooses the interface. The web server never starts in CLI mode.
 - `templates/index.html` is the Flask-served production UI; `app.py` points `template_folder` at `templates/`. The root `index.html` is the offline standalone demo and is not a Flask template.
 - `localStorage` stores only the last selected view. Trips, budgets, expenses, and reports are authoritative only in the Python/JSON layer.
 
-![Program flow from CLI or browser through validation, calculation, confirmation, JSON persistence, and PDF generation](assets/02-program-flow.png)
+
 
 ## 6. Project structure
 
-```text
-main.py                 Entry point (CLI by default, --web for browser UI)
-app.py                  Flask application factory
-index.html              Self-contained offline browser demo (all modules)
-templates/index.html    Flask browser UI entry page
-config/
-  app_settings.json     Currency, limits, emergency %, web host/port, budget types
-  developer.json        Public developer profile used in PDF footers
-data/
-  destinations.json     Sample destination catalogue with illustrative costs
-  *.example.json        Empty templates for trips/budgets/reports/destinations
-  trips.json            Runtime confirmed trips (created on first use; gitignored)
-  budgets.json          Runtime budgets and expenses (created on first use; gitignored)
-  reports.json          Runtime report metadata (created on first use; gitignored)
-models/
-  destination.py        Validated destination catalogue record
-  trip.py               TripInputs, CostBreakdown, confirmed Trip
-  expense.py            Expense record
-  budget.py             Budget, Category, summary/aggregation logic
-  developer.py          Public developer profile
-  report.py             Generated report metadata
-services/
-  smart_life_planner.py Facade shared by CLI and web
-  trip_planner.py       Estimates, confirmed saves, preview/confirm edits
-  trip_calculator.py    Single cost-calculation engine
-  feasibility_checker.py Budget classification, per-person cost, shortage
-  trip_optimizer.py     Dynamic alternatives and deterministic ranking
-  itinerary.py          Destination-aware day-wise itinerary
-  budget_manager.py     Budget/category/expense operations
-  report_generator.py   Abstract ReportGenerator interface
-  report_service.py     Confirmation gates, unique paths, report history
-pdf/pdf_generator.py    ReportLab implementation with footer on every page
-web/routes.py           JSON API controllers
-web/errors.py           Exception -> JSON error mapping
-cli/input_helpers.py    Safe terminal input loops and formatting
-cli/menu.py             Main menu and both module submenus
-static/css/styles.css   Responsive styling
-static/js/*.js          API client and view controllers (vanilla JS)
-tests/                  pytest modules and isolated fixtures
-docs/                   Sample PDF screenshots for this README
-assets/                 PNG diagrams embedded in this README
-requirements.txt        pytest, reportlab, Flask
-```
+project/
+│
+├── main.py                         # Entry point (CLI by default, --web for browser UI)
+├── app.py                          # Flask application factory
+├── index.html                      # Self-contained offline browser demo (all modules)
+│
+├── config/
+│   ├── app_settings.json           # Currency, limits, emergency %, web host/port, budget types
+│   └── developer.json              # Public developer profile used in PDF footers
+│
+├── data/
+│   ├── destinations.json           # Sample destination catalogue with illustrative costs
+│   ├── *.example.json              # Empty templates for trips/budgets/reports/destinations
+│   ├── trips.json                  # Runtime confirmed trips (created on first use; gitignored)
+│   ├── budgets.json                # Runtime budgets and expenses (created on first use; gitignored)
+│   └── reports.json                # Runtime report metadata (created on first use; gitignored)
+│
+├── models/
+│   ├── destination.py              # Validated destination catalogue record
+│   ├── trip.py                     # TripInputs, CostBreakdown, confirmed Trip
+│   ├── expense.py                  # Expense record
+│   ├── budget.py                   # Budget, Category, summary/aggregation logic
+│   ├── developer.py                # Public developer profile
+│   └── report.py                   # Generated report metadata
+│
+├── services/
+│   ├── smart_life_planner.py       # Facade shared by CLI and web
+│   ├── trip_planner.py             # Estimates, confirmed saves, preview/confirm edits
+│   ├── trip_calculator.py          # Single cost-calculation engine
+│   ├── feasibility_checker.py      # Budget classification, per-person cost, shortage
+│   ├── trip_optimizer.py           # Dynamic alternatives and deterministic ranking
+│   ├── itinerary.py                # Destination-aware day-wise itinerary
+│   ├── budget_manager.py           # Budget/category/expense operations
+│   ├── report_generator.py         # Abstract ReportGenerator interface
+│   └── report_service.py            # Confirmation gates, unique paths, report history
+│
+├── pdf/
+│   └── pdf_generator.py            # ReportLab implementation with footer on every page
+│
+├── web/
+│   ├── routes.py                   # JSON API controllers
+│   └── errors.py                   # Exception → JSON error mapping
+│
+├── cli/
+│   ├── input_helpers.py            # Safe terminal input loops and formatting
+│   └── menu.py                     # Main menu and both module submenus
+│
+├── templates/
+│   └── index.html                  # Flask browser UI entry page
+│
+├── static/
+│   ├── css/
+│   │   └── styles.css              # Responsive styling
+│   │
+│   └── js/
+│       └── *.js                    # API client and view controllers (vanilla JS)
+│
+├── tests/                          # pytest modules and isolated fixtures
+│
+├── docs/                           # Sample PDF screenshots for this README
+│
+├── assets/                         # PNG diagrams embedded in this README
+│
+└── requirements.txt                # pytest, reportlab, Flask
 
 ![Repository structure grouped by entry points, services, models, storage, front ends, tests, and documentation](assets/01-project-structure.png)
 
