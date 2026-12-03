@@ -5,8 +5,16 @@
   <rect x="0" y="0" width="286" height="630" fill="#151510"/>
   <rect x="286" y="0" width="1" height="630" fill="#000"/>
 
-  <rect x="52" y="54" width="56" height="56" rx="12" fill="#e9de56"/>
-  <text x="80" y="94" fill="#1c1c13" font-family="Georgia, 'Times New Roman', serif" font-size="34" text-anchor="middle">SL</text>
+  <rect x="52" y="54" width="56" height="56" rx="16" fill="#151510" stroke="#2c2c22"/>
+  <g transform="translate(52,54)">
+  <path d="M14 39V19.5c0-1.38 1.12-2.5 2.5-2.5H31c1.66 0 3 1.34 3 3v19" fill="none" stroke="#fbf8ef" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 23h8M20 29h8" fill="none" stroke="#fbf8ef" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M32.5 16.5 42 26v13" fill="none" stroke="#e9de56" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="42" cy="26" r="4.5" fill="#e9de56"/>
+  <circle cx="42" cy="26" r="1.8" fill="#151510"/>
+  <path d="M14 39h28" fill="none" stroke="#0e4f48" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M36 35.5l2.6 2.6 5.4-6" fill="none" stroke="#fbf8ef" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
   <text x="52" y="156" fill="#f4efdf" font-family="Georgia, 'Times New Roman', serif" font-size="31">Smart Life</text>
   <text x="52" y="190" fill="#f4efdf" font-family="Georgia, 'Times New Roman', serif" font-size="31">Planner</text>
   <text x="52" y="224" fill="#a8a693" font-family="Arial, Helvetica, sans-serif" font-size="14">Pakistan trips</text>

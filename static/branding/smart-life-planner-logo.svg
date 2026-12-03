@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 72" role="img" aria-label="Smart Life Planner">
+  <defs>
+    <style>
+      .ink{fill:#151510}
+      .paper{fill:#fbf8ef}
+      .accent{fill:#e9de56}
+      .teal{fill:#0e4f48}
+    </style>
+  </defs>
+  <rect x="2" y="4" width="64" height="64" rx="18" class="ink"/>
+  <path d="M18 47V25.5c0-1.38 1.12-2.5 2.5-2.5H39c1.66 0 3 1.34 3 3v21" fill="none" stroke="#fbf8ef" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24.5 29.5h10M24.5 36h10" fill="none" stroke="#fbf8ef" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M40.5 22.5 52 34v13" fill="none" stroke="#e9de56" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="52" cy="34" r="5" class="accent"/>
+  <circle cx="52" cy="34" r="2" class="ink"/>
+  <path d="M18 47h34" fill="none" stroke="#0e4f48" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M44.5 43l3 3 6.2-7" fill="none" stroke="#fbf8ef" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#171712" font-family="Arial, Helvetica, sans-serif">
+    <text x="84" y="31" font-size="28" font-weight="700" letter-spacing="0.2">Smart Life</text>
+    <text x="84" y="54" font-size="28" font-weight="700" letter-spacing="0.2">Planner</text>
+  </g>
+</svg>

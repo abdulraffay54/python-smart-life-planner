@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Smart Life Planner symbol">
+  <defs>
+    <style>
+      .ink{fill:#151510}
+      .paper{fill:#fbf8ef}
+      .accent{fill:#e9de56}
+      .teal{fill:#0e4f48}
+    </style>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" class="ink"/>
+  <path d="M18 43V23.5c0-1.38 1.12-2.5 2.5-2.5H35c1.66 0 3 1.34 3 3v19" fill="none" stroke="#fbf8ef" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 27h8M24 33h8" fill="none" stroke="#fbf8ef" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M36.5 20.5 46 30v13" fill="none" stroke="#e9de56" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="46" cy="30" r="4.5" class="accent"/>
+  <circle cx="46" cy="30" r="1.8" class="ink"/>
+  <path d="M18 43h28" fill="none" stroke="#0e4f48" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M40 39.5l2.6 2.6 5.4-6" fill="none" stroke="#fbf8ef" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
