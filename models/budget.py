@@ -72,6 +72,8 @@ class Budget:
     expenses: list[Expense]
     created_at: str = ""
     updated_at: str = ""
+    source: str = ""
+    demo_seed_id: str = ""
 
     @classmethod
     def from_dict(cls, data: dict, settings: dict) -> "Budget":
@@ -87,6 +89,14 @@ class Budget:
         categories = [Category.from_dict(item) for item in raw_categories]
         expenses = [Expense.from_dict(item) for item in raw_expenses]
         cls._ensure_unique_ids(categories, expenses)
+        source = data.get("source", "")
+        demo_seed_id = data.get("demo_seed_id", "")
+        source = "" if source in (None, "") else require_string(source, "budget.source", max_length=50)
+        demo_seed_id = (
+            ""
+            if demo_seed_id in (None, "")
+            else require_string(demo_seed_id, "budget.demo_seed_id", max_length=100)
+        )
         return cls(
             id=require_string(data.get("id"), "budget.id", max_length=100),
             month=validate_month(data.get("month")),
@@ -99,6 +109,8 @@ class Budget:
             expenses=expenses,
             created_at=require_string(data.get("created_at", ""), "created_at", max_length=100),
             updated_at=require_string(data.get("updated_at", ""), "updated_at", max_length=100),
+            source=source,
+            demo_seed_id=demo_seed_id,
         )
 
     @staticmethod
@@ -121,7 +133,7 @@ class Budget:
                 )
 
     def to_dict(self) -> dict:
-        return {
+        data = {
             "id": self.id,
             "month": self.month,
             "type": self.type,
@@ -132,6 +144,11 @@ class Budget:
             "categories": [category.to_dict() for category in self.categories],
             "expenses": [expense.to_dict() for expense in self.expenses],
         }
+        if self.source:
+            data["source"] = self.source
+        if self.demo_seed_id:
+            data["demo_seed_id"] = self.demo_seed_id
+        return data
 
     def get_category(self, category_id: str) -> Category | None:
         return next((category for category in self.categories if category.id == category_id), None)

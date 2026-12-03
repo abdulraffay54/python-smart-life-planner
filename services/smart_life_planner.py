@@ -23,12 +23,13 @@ from utils.time import current_month, utc_now_iso
 class SmartLifePlanner:
     """Composes repositories and services for both front ends."""
 
-    def __init__(self, settings: dict, data_dir: Path, config_dir: Path, reports_dir: Path):
+    def __init__(self, settings: dict, data_dir: Path, config_dir: Path, reports_dir: Path, auto_seed_demo: bool = False):
         self.settings = settings
         self.data_dir = Path(data_dir)
         self.config_dir = Path(config_dir)
         self.reports_dir = Path(reports_dir)
         self.activity = RecentActivity()
+        self.auto_seed_demo = auto_seed_demo
 
         self.destination_repository = DestinationRepository(self.data_dir / "destinations.json")
         self.trip_repository = TripRepository(self.data_dir / "trips.json", settings)
@@ -50,6 +51,8 @@ class SmartLifePlanner:
             self.reports_dir,
             self.destination_repository,
         )
+        if self.auto_seed_demo:
+            self._ensure_demo_data()
 
     @classmethod
     def from_paths(
@@ -58,13 +61,14 @@ class SmartLifePlanner:
         data_dir: Path | str | None = None,
         config_dir: Path | str | None = None,
         reports_dir: Path | str | None = None,
+        auto_seed_demo: bool = False,
     ) -> "SmartLifePlanner":
         base = Path(base_dir)
         data = Path(data_dir) if data_dir else base / "data"
         config = Path(config_dir) if config_dir else base / "config"
         reports = Path(reports_dir) if reports_dir else base / "reports"
         settings = SettingsRepository(config / "app_settings.json").load()
-        return cls(settings, data, config, reports)
+        return cls(settings, data, config, reports, auto_seed_demo=auto_seed_demo)
 
     @classmethod
     def from_environment(cls) -> "SmartLifePlanner":
@@ -74,7 +78,38 @@ class SmartLifePlanner:
             data_dir=os.getenv("SLP_DATA_DIR"),
             config_dir=os.getenv("SLP_CONFIG_DIR"),
             reports_dir=os.getenv("SLP_REPORTS_DIR"),
+            auto_seed_demo=os.getenv("SLP_DISABLE_DEMO_SEED") != "1",
         )
+
+    def _ensure_demo_data(self) -> None:
+        """Seed demo data for empty first-run workspaces; never overwrite user data."""
+        try:
+            budgets_path = self.data_dir / "budgets.json"
+            trips_path = self.data_dir / "trips.json"
+            marker_path = self.data_dir / "demo_seed.json"
+            # Safety: only auto-seed when workspace has no budget/trip records and no opt-out marker.
+            if marker_path.exists():
+                return
+            budgets_empty = not budgets_path.exists() or self._json_collection_empty(budgets_path, "budgets")
+            trips_empty = not trips_path.exists() or self._json_collection_empty(trips_path, "trips")
+            if not (budgets_empty and trips_empty):
+                return
+            from services.demo_seed import ensure_demo_data
+
+            ensure_demo_data(self)
+        except Exception:
+            # Seeding must never block app startup.
+            return
+
+    @staticmethod
+    def _json_collection_empty(path: Path, key: str) -> bool:
+        try:
+            import json
+
+            data = json.loads(path.read_text(encoding="utf-8"))
+            return isinstance(data, dict) and isinstance(data.get(key), list) and len(data.get(key)) == 0
+        except Exception:
+            return False
 
     def health(self) -> dict:
         return {"status": "ok", "application": "Smart Life Planner", "time": utc_now_iso()}
