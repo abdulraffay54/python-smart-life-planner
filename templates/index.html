@@ -6,205 +6,437 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <meta name="description" content="Flask browser UI for the Smart Life Planner trip planner and monthly budget manager.">
+  <meta name="theme-color" content="#151510">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Smart Life Planner · Pakistan trip and budget desk">
+  <meta property="og:description" content="Estimate Pakistan trips, plan a monthly budget and keep every report in one local workspace.">
+  <meta property="og:image" content="{{ url_for('static', filename='og-cover.svg') }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Smart Life Planner · Pakistan trip and budget desk">
+  <meta name="twitter:description" content="Estimate Pakistan trips, plan a monthly budget and keep every report in one local workspace.">
+  <meta name="twitter:image" content="{{ url_for('static', filename='og-cover.svg') }}">
   <title>Smart Life Planner</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
-  <header class="app-header">
-    <div class="wrap">
-      <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell" id="appShell">
+    <aside class="rail" aria-label="Workspace">
       <div class="brand">
         <span class="brand__mark" aria-hidden="true">SL</span>
-        <div class="brand__text">
-          <h1>Smart Life Planner</h1>
-          <p>Pakistan Trip Planner &amp; Monthly Budget Manager</p>
-        </div>
+        <span class="brand__text">
+          <strong>Smart Life Planner</strong>
+          <small>Pakistan trips &amp; monthly money</small>
+        </span>
       </div>
-      <nav class="main-nav" aria-label="Main navigation">
-        <button type="button" data-view="dashboard">Dashboard</button>
-        <button type="button" data-view="trips">Trip Planner</button>
-        <button type="button" data-view="budgets">Budget Manager</button>
-        <button type="button" data-view="reports">Previous Reports</button>
-        <button type="button" data-view="developer">Developer</button>
+
+      <nav class="rail-nav" aria-label="Main navigation">
+        <p class="rail-label">Workspace</p>
+        <button type="button" class="rail-link" data-view="dashboard" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>
+          Dashboard
+        </button>
+        <button type="button" class="rail-link" data-view="trips">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9.5 19.5 3.5 21l1.5-6 9-9a2.1 2.1 0 0 1 3 0l0 0a2.1 2.1 0 0 1 0 3l-9 9Z"/><path d="m13.5 6.5 4 4"/><path d="M3.5 21 8 16.5"/></svg>
+          Trip planner
+        </button>
+        <button type="button" class="rail-link" data-view="budgets">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v12H6.5A2.5 2.5 0 0 1 4 16.5v-9Z"/><path d="M4 8h13"/><path d="M15.5 12.5h4.5v4h-4.5a2 2 0 0 1 0-4Z"/></svg>
+          Budget manager
+        </button>
+        <button type="button" class="rail-link" data-view="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+          Previous reports
+        </button>
+        <button type="button" class="rail-link" data-view="developer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>
+          Developer
+        </button>
       </nav>
-    </div>
-  </header>
 
-  <main id="main" aria-label="Main content">
-    <div class="wrap">
-      <div id="globalStatus" class="status" role="status" aria-live="polite"></div>
+      <div class="rail-card">
+        <p class="rail-card__label">One local workspace</p>
+        <p class="rail-card__value">CLI + browser</p>
+        <p class="rail-card__meta">Trips, budgets and reports share the same JSON records on this machine.</p>
+      </div>
 
-      <section id="view-dashboard" class="view">
-        <div class="view-head">
-          <p class="eyebrow">Flask browser UI</p>
-          <h2>Dashboard</h2>
-        </div>
-        <section class="panel">
-          <h3>Get started</h3>
-          <p>Plan a trip or create this month's budget. Saved records are shared by the CLI and this browser UI.</p>
-          <div class="actions">
-            <button type="button" data-view="trips">Open Trip Planner</button>
-            <button type="button" data-view="budgets">Open Budget Manager</button>
+      <div class="rail-foot">
+        <p><span class="dot" aria-hidden="true"></span> Flask API connected</p>
+        <p><code>127.0.0.1</code> · no cloud account</p>
+      </div>
+    </aside>
+
+    <button class="rail-scrim" id="railScrim" type="button" aria-label="Close navigation" tabindex="-1"></button>
+
+    <div class="app">
+      <header class="topbar">
+        <div class="topbar__inner">
+          <div class="topbar__left">
+            <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="appShell">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <div class="crumbs" aria-label="Breadcrumb">
+              <span>Workspace</span><span class="crumbs__sep" aria-hidden="true">/</span><strong id="currentViewLabel">Dashboard</strong>
+            </div>
           </div>
-        </section>
-        <div class="cards" id="dashboardCards">
-          <p class="muted">Loading dashboard…</p>
+          <div class="topbar__actions">
+            <span class="conn"><span class="dot" aria-hidden="true"></span> Local data</span>
+            <button class="btn btn--sm" type="button" data-view="trips">New trip</button>
+            <button class="btn btn--primary btn--sm" type="button" data-view="budgets">Open budget</button>
+          </div>
         </div>
-      </section>
+      </header>
 
-      <section id="view-trips" class="view hidden">
-        <div class="view-head">
-          <h2>Pakistan Trip Planner</h2>
-        </div>
-        <p id="tripDisclaimer" class="muted disclaimer"></p>
+      <main id="main" aria-label="Main content">
+        <div id="globalStatus" class="status" role="status" aria-live="polite"></div>
 
-        <div class="workbench">
-          <section class="panel">
-            <h3>Trip details</h3>
-            <form id="tripForm" class="form-grid">
-              <div class="field"><label for="tripBudget">Available budget (PKR)</label><input id="tripBudget" name="budget" type="number" min="1" step="0.01" required></div>
-              <div class="field"><label for="tripTravellers">Travellers</label><input id="tripTravellers" name="travellers" type="number" min="1" max="50" required></div>
-              <div class="field"><label for="tripDestinationType">Destination type</label><select id="tripDestinationType" name="destination_type"></select></div>
-              <div class="field"><label for="tripDestination">Destination</label><select id="tripDestination" name="destination_id"></select></div>
-              <div class="field"><label for="tripDeparture">Departure city</label><input id="tripDeparture" name="departure_city" type="text" required></div>
-              <div class="field"><label for="tripDays">Days</label><input id="tripDays" name="days" type="number" min="1" max="30" required></div>
-              <div class="field"><label for="tripNights">Nights</label><input id="tripNights" name="nights" type="number" min="0" required></div>
-              <div class="field"><label for="tripCategory">Travel category</label><select id="tripCategory" name="travel_category"></select></div>
-              <div class="field"><label for="tripTransport">Transportation</label><select id="tripTransport" name="transportation_preference"></select></div>
-              <div class="field"><label for="tripAccommodation">Accommodation</label><select id="tripAccommodation" name="accommodation_preference"></select></div>
-              <div class="form-actions">
-                <button id="estimateTripBtn" type="submit">Estimate</button>
-                <button id="optimizeTripBtn" type="button">Calculate alternatives</button>
-                <button id="saveTripBtn" type="button">Confirm &amp; save trip</button>
-                <button id="cancelTripEditBtn" type="button" class="secondary hidden">Cancel edit</button>
+        <section id="view-dashboard" class="view">
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Workspace overview</p>
+              <h1>Pakistan trip and budget desk</h1>
+              <p class="view-lead">This month's money and the trips you have put on paper, in one local workspace.</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn" type="button" data-view="reports">View reports</button>
+              <button class="btn btn--primary" type="button" data-view="trips">Plan a trip</button>
+            </div>
+          </div>
+
+          <section class="focus panel panel--ink" id="dashboardFocus" aria-label="Current month focus">
+            <div class="focus__copy">
+              <p class="panel-label">Current month</p>
+              <p class="focus__title" id="focusTitle">Loading this month…</p>
+              <p class="focus__note" id="focusNote">Reading the budget summary from the local workspace.</p>
+              <div class="focus__meter" aria-hidden="true"><span id="focusMeter"></span></div>
+              <dl class="focus__facts">
+                <div><dt>Planned</dt><dd id="focusPlanned">—</dd></div>
+                <div><dt>Actual</dt><dd id="focusActual">—</dd></div>
+                <div><dt>Remaining</dt><dd id="focusRemaining">—</dd></div>
+                <div><dt>Savings</dt><dd id="focusSavings">—</dd></div>
+              </dl>
+            </div>
+            <div class="focus__viz">
+              <div class="donut" id="dashboardDonut" role="img" aria-label="Share of available budget spent">
+                <div class="donut__hole"><span id="dashboardDonutValue">—</span><small id="dashboardDonutLabel">spent</small></div>
               </div>
-            </form>
-            <div id="tripStatus" class="status" role="status" aria-live="polite"></div>
-            <div id="tripComparison" class="comparison hidden"></div>
-            <button id="confirmTripEditBtn" type="button" class="hidden">Confirm changes</button>
-          </section>
-
-          <div class="results-column">
-            <section class="panel">
-              <h3>Estimate</h3>
-              <div id="tripEstimate" class="placeholder">Submit the form to see a cost breakdown.</div>
-            </section>
-            <section class="panel">
-              <h3>Alternatives</h3>
-              <div id="tripAlternatives" class="placeholder">Calculate alternatives when a plan is over budget.</div>
-            </section>
-          </div>
-        </div>
-
-        <div class="workbench workbench--equal">
-          <section class="panel">
-            <h3>Itinerary</h3>
-            <div id="tripItinerary" class="placeholder">An itinerary appears after estimation.</div>
-          </section>
-          <section class="panel">
-            <h3>Saved trips</h3>
-            <div id="savedTrips" class="placeholder">No saved trips yet.</div>
-          </section>
-        </div>
-      </section>
-
-      <section id="view-budgets" class="view hidden">
-        <div class="view-head">
-          <h2>Monthly Budget Manager</h2>
-        </div>
-
-        <div class="workbench">
-          <section class="panel">
-            <h3>Create monthly budget</h3>
-            <form id="budgetCreateForm" class="form-grid">
-              <div class="field"><label for="budgetMonth">Month (YYYY-MM)</label><input id="budgetMonth" type="text" placeholder="2026-11" required></div>
-              <div class="field"><label for="budgetType">Budget type</label><select id="budgetType"></select></div>
-              <div class="field"><label for="budgetAmount">Available amount (PKR)</label><input id="budgetAmount" type="number" min="1" step="0.01" required></div>
-              <div class="form-actions"><button type="submit">Create budget</button></div>
-            </form>
-          </section>
-          <section class="panel">
-            <h3>Select budget</h3>
-            <div class="inline">
-              <select id="budgetSelect" aria-label="Saved budgets"></select>
-              <button id="confirmBudgetBtn" type="button">Confirm for report</button>
-              <button id="deleteBudgetBtn" type="button" class="danger">Delete budget</button>
+              <p class="focus__tag" id="dashboardDonutNote">Waiting for a budget.</p>
             </div>
           </section>
-        </div>
 
-        <div id="budgetStatus" class="status" role="status" aria-live="polite"></div>
-
-        <div class="workbench workbench--equal">
-          <section class="panel">
-            <h3>Categories</h3>
-            <form id="categoryForm" class="form-grid">
-              <div class="field"><label for="categoryName">Category name</label><input id="categoryName" type="text" required></div>
-              <div class="field"><label for="categoryPlanned">Planned amount (PKR)</label><input id="categoryPlanned" type="number" min="0" step="0.01" value="0"></div>
-              <label class="checkbox" for="categorySavings"><input id="categorySavings" type="checkbox"> Savings transfer</label>
-              <div class="form-actions">
-                <button id="categorySubmitBtn" type="submit">Add category</button>
-                <button id="cancelCategoryBtn" type="button" class="secondary hidden">Cancel edit</button>
-              </div>
-            </form>
-            <div id="categoryList" class="placeholder">Create or select a budget to manage categories.</div>
-          </section>
-          <section class="panel">
-            <h3>Expenses</h3>
-            <form id="expenseForm" class="form-grid">
-              <div class="field"><label for="expenseCategory">Category</label><select id="expenseCategory"></select></div>
-              <div class="field"><label for="expenseDescription">Description</label><input id="expenseDescription" type="text" required></div>
-              <div class="field"><label for="expenseAmount">Amount (PKR)</label><input id="expenseAmount" type="number" min="0" step="0.01" required></div>
-              <div class="field"><label for="expenseDate">Date</label><input id="expenseDate" type="date" required></div>
-              <div class="form-actions">
-                <button id="expenseSubmitBtn" type="submit">Add expense</button>
-                <button id="cancelExpenseBtn" type="button" class="secondary hidden">Cancel edit</button>
-              </div>
-            </form>
-            <div id="expenseList" class="placeholder">No expenses yet.</div>
-          </section>
-        </div>
-
-        <div class="workbench workbench--equal">
-          <section class="panel">
-            <h3>Monthly summary</h3>
-            <div id="budgetSummary" class="placeholder">Create or select a budget to see a summary.</div>
-            <div class="form-actions"><button id="budgetReportBtn" type="button">Generate monthly PDF</button></div>
-          </section>
-          <section class="panel">
-            <h3>Budget history</h3>
-            <div id="budgetHistory" class="placeholder">No budgets yet.</div>
-          </section>
-        </div>
-      </section>
-
-      <section id="view-reports" class="view hidden">
-        <div class="view-head">
-          <div>
-            <h2>Previous Reports</h2>
+          <div class="stat-grid" id="dashboardCards" aria-live="polite">
+            <p class="muted">Loading dashboard…</p>
           </div>
-          <button id="refreshReportsBtn" type="button">Refresh</button>
-        </div>
-        <section class="panel">
-          <div id="reportsList" class="placeholder">Loading reports…</div>
-        </section>
-      </section>
 
-      <section id="view-developer" class="view hidden">
-        <div class="view-head">
-          <h2>Developer Information</h2>
-        </div>
-        <section class="panel">
-          <div id="developerInfo" class="placeholder">Loading developer information…</div>
+          <div class="content-grid">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-label">Shortcuts</p>
+                  <h2>Open a module</h2>
+                </div>
+                <span class="panel-note">5 modules</span>
+              </div>
+              <div class="quick-grid">
+                <button class="quick" type="button" data-view="trips">
+                  <span class="quick__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9.5 19.5 3.5 21l1.5-6 9-9a2.1 2.1 0 0 1 3 0l0 0a2.1 2.1 0 0 1 0 3l-9 9Z"/><path d="m13.5 6.5 4 4"/></svg></span>
+                  <span><strong>Plan a trip</strong><small>Estimate, compare, save.</small></span>
+                </button>
+                <button class="quick" type="button" data-view="budgets">
+                  <span class="quick__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v12H6.5A2.5 2.5 0 0 1 4 16.5v-9Z"/><path d="M4 8h13"/><path d="M15.5 12.5h4.5v4h-4.5a2 2 0 0 1 0-4Z"/></svg></span>
+                  <span><strong>Open the budget</strong><small>Plan categories, log spending.</small></span>
+                </button>
+                <button class="quick" type="button" data-view="reports">
+                  <span class="quick__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
+                  <span><strong>Open reports</strong><small>Download a saved PDF.</small></span>
+                </button>
+                <button class="quick" type="button" data-view="developer">
+                  <span class="quick__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span>
+                  <span><strong>Meet the builder</strong><small>Profile and stack.</small></span>
+                </button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-label">Activity</p>
+                  <h2>Recent changes</h2>
+                </div>
+                <span class="panel-note">This session</span>
+              </div>
+              <div id="dashboardActivity">
+                <p class="placeholder">Loading recent activity…</p>
+              </div>
+            </section>
+          </div>
         </section>
-      </section>
+
+        <section id="view-trips" class="view hidden">
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Pakistan trip planner</p>
+              <h1>Plan a trip</h1>
+              <p class="view-lead">Price the whole journey before you commit. Every figure comes from the same Python calculator used by the terminal.</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn" type="button" data-view="reports">Saved reports</button>
+            </div>
+          </div>
+          <p id="tripDisclaimer" class="trip-disclaimer"></p>
+
+          <div class="workbench">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-label">Step 1</p>
+                  <h2>Trip details</h2>
+                </div>
+                <span class="panel-note">PKR estimates</span>
+              </div>
+              <form id="tripForm" class="form-grid">
+                <fieldset class="form-group">
+                  <legend>The shape of the trip</legend>
+                  <div class="field"><label for="tripBudget">Available budget (PKR)</label><input id="tripBudget" name="budget" type="number" min="1" step="0.01" required></div>
+                  <div class="field"><label for="tripTravellers">Travellers</label><input id="tripTravellers" name="travellers" type="number" min="1" max="50" required></div>
+                  <div class="field"><label for="tripDeparture">Departure city</label><input id="tripDeparture" name="departure_city" type="text" required></div>
+                  <div class="field"><label for="tripDays">Days</label><input id="tripDays" name="days" type="number" min="1" max="30" required></div>
+                  <div class="field"><label for="tripNights">Nights</label><input id="tripNights" name="nights" type="number" min="0" required></div>
+                  <div class="field"><label for="tripCategory">Travel category</label><select id="tripCategory" name="travel_category"></select></div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                  <legend>Destination</legend>
+                  <div class="field"><label for="tripDestinationType">Destination type</label><select id="tripDestinationType" name="destination_type"></select></div>
+                  <div class="field"><label for="tripDestination">Destination</label><select id="tripDestination" name="destination_id"></select></div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                  <legend>Travel and stay</legend>
+                  <div class="field"><label for="tripTransport">Transportation</label><select id="tripTransport" name="transportation_preference"></select></div>
+                  <div class="field"><label for="tripAccommodation">Accommodation</label><select id="tripAccommodation" name="accommodation_preference"></select></div>
+                </fieldset>
+
+                <div class="form-actions">
+                  <button id="estimateTripBtn" type="submit" class="btn--primary">Estimate</button>
+                  <button id="optimizeTripBtn" type="button">Calculate alternatives</button>
+                  <button id="saveTripBtn" type="button">Confirm &amp; save trip</button>
+                  <button id="cancelTripEditBtn" type="button" class="secondary hidden">Cancel edit</button>
+                </div>
+              </form>
+              <div id="tripStatus" class="status" role="status" aria-live="polite"></div>
+              <div id="tripComparison" class="comparison hidden"></div>
+              <button id="confirmTripEditBtn" type="button" class="hidden">Confirm changes</button>
+            </section>
+
+            <div class="results-column">
+              <section class="panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="panel-label">Step 2</p>
+                    <h2>Estimate</h2>
+                  </div>
+                  <span class="panel-note">Nothing saved yet</span>
+                </div>
+                <div id="tripEstimate" class="placeholder">Submit the form to see a cost breakdown.</div>
+              </section>
+              <section class="panel panel--tint">
+                <div class="panel-head">
+                  <div>
+                    <p class="panel-label">Alternatives</p>
+                    <h2>Comparable plans</h2>
+                  </div>
+                </div>
+                <div id="tripAlternatives" class="placeholder">Calculate alternatives when a plan is over budget.</div>
+              </section>
+            </div>
+          </div>
+
+          <div class="workbench workbench--equal">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-label">Day by day</p>
+                  <h2>Itinerary</h2>
+                </div>
+              </div>
+              <div id="tripItinerary" class="placeholder">An itinerary appears after estimation.</div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-label">Confirmed plans</p>
+                  <h2>Saved trips</h2>
+                </div>
+              </div>
+              <div id="savedTrips" class="placeholder">No saved trips yet.</div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-budgets" class="view hidden">
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Monthly budget manager</p>
+              <h1>Monthly budget</h1>
+              <p class="view-lead">Give every rupee a job, then keep the plan and the real spending in the same frame.</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn btn--primary" type="button" data-view="reports">Open reports</button>
+            </div>
+          </div>
+
+          <div class="workbench">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-label">Start a month</p>
+                  <h2>Create monthly budget</h2>
+                </div>
+              </div>
+              <form id="budgetCreateForm" class="form-grid">
+                <div class="field"><label for="budgetMonth">Month (YYYY-MM)</label><input id="budgetMonth" type="text" placeholder="2026-11" required></div>
+                <div class="field"><label for="budgetType">Budget type</label><select id="budgetType"></select></div>
+                <div class="field field--wide"><label for="budgetAmount">Available amount (PKR)</label><input id="budgetAmount" type="number" min="1" step="0.01" required></div>
+                <div class="form-actions"><button type="submit" class="btn--primary">Create budget</button></div>
+              </form>
+            </section>
+            <section class="panel panel--tint">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-label">Working budget</p>
+                  <h2>Select budget</h2>
+                </div>
+              </div>
+              <div class="inline">
+                <select id="budgetSelect" aria-label="Saved budgets"></select>
+                <button id="confirmBudgetBtn" type="button" class="btn--primary">Confirm for report</button>
+                <button id="deleteBudgetBtn" type="button" class="danger">Delete budget</button>
+              </div>
+              <p class="form-note">Confirming locks the month for reporting. Expenses and categories can still be managed while the budget is a draft.</p>
+            </section>
+          </div>
+
+          <div id="budgetStatus" class="status" role="status" aria-live="polite"></div>
+
+          <div class="workbench workbench--equal">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-label">Plan</p>
+                  <h2>Categories</h2>
+                </div>
+              </div>
+              <form id="categoryForm" class="form-grid">
+                <div class="field"><label for="categoryName">Category name</label><input id="categoryName" type="text" required></div>
+                <div class="field"><label for="categoryPlanned">Planned amount (PKR)</label><input id="categoryPlanned" type="number" min="0" step="0.01" value="0"></div>
+                <label class="checkbox field--wide" for="categorySavings"><input id="categorySavings" type="checkbox"> Savings transfer</label>
+                <div class="form-actions">
+                  <button id="categorySubmitBtn" type="submit" class="btn--primary">Add category</button>
+                  <button id="cancelCategoryBtn" type="button" class="secondary hidden">Cancel edit</button>
+                </div>
+              </form>
+              <div id="categoryList" class="placeholder">Create or select a budget to manage categories.</div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-label">Actual</p>
+                  <h2>Expenses</h2>
+                </div>
+              </div>
+              <form id="expenseForm" class="form-grid">
+                <div class="field"><label for="expenseCategory">Category</label><select id="expenseCategory"></select></div>
+                <div class="field"><label for="expenseDescription">Description</label><input id="expenseDescription" type="text" required></div>
+                <div class="field"><label for="expenseAmount">Amount (PKR)</label><input id="expenseAmount" type="number" min="0" step="0.01" required></div>
+                <div class="field"><label for="expenseDate">Date</label><input id="expenseDate" type="date" required></div>
+                <div class="form-actions">
+                  <button id="expenseSubmitBtn" type="submit" class="btn--primary">Add expense</button>
+                  <button id="cancelExpenseBtn" type="button" class="secondary hidden">Cancel edit</button>
+                </div>
+              </form>
+              <div id="expenseList" class="placeholder">No expenses yet.</div>
+            </section>
+          </div>
+
+          <div class="workbench workbench--equal">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-label">Month in review</p>
+                  <h2>Monthly summary</h2>
+                </div>
+              </div>
+              <div id="budgetSummary" class="placeholder">Create or select a budget to see a summary.</div>
+              <div class="form-actions"><button id="budgetReportBtn" type="button" class="btn--primary">Generate monthly PDF</button></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-label">Archive</p>
+                  <h2>Budget history</h2>
+                </div>
+              </div>
+              <div id="budgetHistory" class="placeholder">No budgets yet.</div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-reports" class="view hidden">
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Report archive</p>
+              <h1>Previous reports</h1>
+              <p class="view-lead">Every generated trip and budget PDF, kept next to the JSON record that produced it.</p>
+            </div>
+            <div class="view-actions">
+              <button id="refreshReportsBtn" type="button">Refresh</button>
+            </div>
+          </div>
+          <section class="panel">
+            <div id="reportsList" class="placeholder">Loading reports…</div>
+          </section>
+        </section>
+
+        <section id="view-developer" class="view hidden">
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Behind the build</p>
+              <h1>Developer information</h1>
+              <p class="view-lead">The public profile that signs every generated report, plus the tools this local application runs on.</p>
+            </div>
+          </div>
+          <div class="content-grid">
+            <section class="panel">
+              <div id="developerInfo" class="placeholder">Loading developer information…</div>
+            </section>
+            <section class="panel panel--tint">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-label">The stack</p>
+                  <h2>Built to stay local</h2>
+                </div>
+              </div>
+              <dl class="kv">
+                <div><dt>Interface</dt><dd>Flask, HTML, CSS, ES modules</dd></div>
+                <div><dt>Business logic</dt><dd>Python services shared with the CLI</dd></div>
+                <div><dt>Data</dt><dd>JSON files in <code>data/</code></dd></div>
+                <div><dt>Reports</dt><dd>ReportLab PDFs in <code>reports/</code></dd></div>
+              </dl>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <div class="contains">
+          <span>Smart Life Planner · Flask browser UI and CLI use the same Python services.</span>
+          <span>Destination costs are illustrative estimates.</span>
+        </div>
+      </footer>
     </div>
-  </main>
-
-  <footer class="app-footer">
-    <div class="wrap">Smart Life Planner - Flask browser UI and CLI use the same Python services. Destination costs are illustrative estimates.</div>
-  </footer>
+  </div>
 
   <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
