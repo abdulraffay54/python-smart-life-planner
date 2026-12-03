@@ -27,6 +27,7 @@ class Destination:
     travel_options: dict
     sample_activities: tuple[str, ...]
     itinerary_notes: str = ""
+    itinerary_templates: tuple[dict, ...] = ()
 
     @classmethod
     def from_dict(cls, data: dict) -> "Destination":
@@ -43,6 +44,7 @@ class Destination:
                 "Destination sample_activities must be a non-empty list.",
                 {"field": "sample_activities"},
             )
+        templates = cls._validate_itinerary_templates(data.get("itinerary_templates", []))
         return cls(
             id=require_string(data.get("id"), "destination.id", max_length=100),
             name=require_string(data.get("name"), "destination.name"),
@@ -86,7 +88,61 @@ class Destination:
                 "itinerary_notes",
                 max_length=500,
             ),
+            itinerary_templates=templates,
         )
+
+    @staticmethod
+    def _validate_itinerary_templates(raw_templates: object) -> tuple[dict, ...]:
+        if raw_templates in (None, []):
+            return ()
+        if not isinstance(raw_templates, list):
+            raise ValidationError(
+                "Destination itinerary_templates must be a list.", {"field": "itinerary_templates"}
+            )
+        validated = []
+        for index, template in enumerate(raw_templates, start=1):
+            if not isinstance(template, dict):
+                raise ValidationError(
+                    f"itinerary_templates[{index}] must be an object.",
+                    {"field": "itinerary_templates"},
+                )
+            kind = validate_choice(
+                template.get("kind", "core"),
+                ("arrival", "core", "departure", "same_day", "final"),
+                f"itinerary_templates[{index}].kind",
+            )
+            title_hint = require_string(
+                template.get("title_hint", kind.replace("_", " ").title()),
+                f"itinerary_templates[{index}].title_hint",
+                max_length=120,
+            )
+            activities = template.get("activities", [])
+            if not isinstance(activities, list) or not activities:
+                raise ValidationError(
+                    f"itinerary_templates[{index}].activities must be a non-empty list.",
+                    {"field": "itinerary_templates"},
+                )
+            normalized_activities = []
+            for activity_index, activity in enumerate(activities, start=1):
+                if not isinstance(activity, dict):
+                    raise ValidationError(
+                        f"itinerary_templates[{index}].activities[{activity_index}] must be an object.",
+                        {"field": "itinerary_templates"},
+                    )
+                normalized_activities.append(
+                    {
+                        "time": require_string(
+                            activity.get("time", ""), f"itinerary_templates[{index}].activities[{activity_index}].time", max_length=20
+                        ),
+                        "text": require_string(
+                            activity.get("text", activity.get("activity", "")),
+                            f"itinerary_templates[{index}].activities[{activity_index}].text",
+                            max_length=200,
+                        ),
+                    }
+                )
+            validated.append({"kind": kind, "title_hint": title_hint, "activities": tuple(normalized_activities)})
+        return tuple(validated)
 
     @staticmethod
     def _validate_options(raw_options: dict) -> dict:
@@ -160,4 +216,12 @@ class Destination:
             },
             "sample_activities": list(self.sample_activities),
             "itinerary_notes": self.itinerary_notes,
+            "itinerary_templates": [
+                {
+                    "kind": template["kind"],
+                    "title_hint": template["title_hint"],
+                    "activities": [dict(activity) for activity in template["activities"]],
+                }
+                for template in self.itinerary_templates
+            ],
         }

@@ -15,20 +15,109 @@
       "room_capacity": 4,
       "travel_options": {
         "Budget": {
-          "transport": {"Public": "0.90", "Shared": "1.00", "Private": "1.30"},
-          "accommodation": {"Hostel": "0.80", "Guesthouse": "1.00", "Hotel": "1.25"}
+          "transport": {
+            "Public": "0.90",
+            "Shared": "1.00",
+            "Private": "1.30"
+          },
+          "accommodation": {
+            "Hostel": "0.80",
+            "Guesthouse": "1.00",
+            "Hotel": "1.25"
+          }
         },
         "Standard": {
-          "transport": {"Shared": "0.95", "Private": "1.10"},
-          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.20"}
+          "transport": {
+            "Shared": "0.95",
+            "Private": "1.10"
+          },
+          "accommodation": {
+            "Guesthouse": "1.00",
+            "Hotel": "1.20"
+          }
         },
         "Premium": {
-          "transport": {"Private": "1.00"},
-          "accommodation": {"Hotel": "1.00", "Resort": "1.35"}
+          "transport": {
+            "Private": "1.00"
+          },
+          "accommodation": {
+            "Hotel": "1.00",
+            "Resort": "1.35"
+          }
         }
       },
-      "sample_activities": ["Mall Road", "Patriata viewpoint", "Pine Park walk"],
-      "itinerary_notes": "Illustrative suggestions only; verify timings, entry fees, and bookings independently."
+      "sample_activities": [
+        "Mall Road",
+        "Patriata viewpoint",
+        "Pine Park walk"
+      ],
+      "itinerary_notes": "Illustrative suggestions only; verify timings, entry fees, and bookings independently.",
+      "itinerary_templates": [
+        {
+          "kind": "same_day",
+          "title_hint": "Same-day Murree escape",
+          "activities": [
+            {
+              "time": "11:00",
+              "text": "Quick Mall Road stroll and viewpoint stop."
+            },
+            {
+              "time": "14:00",
+              "text": "Lunch and short Pine Park walk before heading back."
+            }
+          ]
+        },
+        {
+          "kind": "arrival",
+          "title_hint": "Arrival and Mall Road",
+          "activities": [
+            {
+              "time": "15:00",
+              "text": "Check in and settle around Mall Road."
+            },
+            {
+              "time": "17:30",
+              "text": "Take an easy walk on Mall Road for snacks and views."
+            },
+            {
+              "time": "20:00",
+              "text": "Dinner at a local café and rest for the next day."
+            }
+          ]
+        },
+        {
+          "kind": "core",
+          "title_hint": "Hill viewpoints",
+          "activities": [
+            {
+              "time": "09:30",
+              "text": "Visit Patriata viewpoint and chairlift area."
+            },
+            {
+              "time": "13:30",
+              "text": "Lunch break near the main hill strip."
+            },
+            {
+              "time": "16:00",
+              "text": "Relax at Pindi Point or Kashmir Point for sunset photos."
+            }
+          ]
+        },
+        {
+          "kind": "departure",
+          "title_hint": "Pine walk and return",
+          "activities": [
+            {
+              "time": "09:00",
+              "text": "Morning walk through Pine Park / nearby trail."
+            },
+            {
+              "time": "11:30",
+              "text": "Pack up, buy local snacks, and check out."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "nathiagali",
@@ -43,20 +132,105 @@
       "room_capacity": 4,
       "travel_options": {
         "Budget": {
-          "transport": {"Public": "0.90", "Shared": "1.00", "Private": "1.25"},
-          "accommodation": {"Hostel": "0.85", "Guesthouse": "1.00", "Hotel": "1.20"}
+          "transport": {
+            "Public": "0.90",
+            "Shared": "1.00",
+            "Private": "1.25"
+          },
+          "accommodation": {
+            "Hostel": "0.85",
+            "Guesthouse": "1.00",
+            "Hotel": "1.20"
+          }
         },
         "Standard": {
-          "transport": {"Shared": "0.95", "Private": "1.10"},
-          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.18"}
+          "transport": {
+            "Shared": "0.95",
+            "Private": "1.10"
+          },
+          "accommodation": {
+            "Guesthouse": "1.00",
+            "Hotel": "1.18"
+          }
         },
         "Premium": {
-          "transport": {"Private": "1.00"},
-          "accommodation": {"Hotel": "1.00", "Resort": "1.30"}
+          "transport": {
+            "Private": "1.00"
+          },
+          "accommodation": {
+            "Hotel": "1.00",
+            "Resort": "1.30"
+          }
         }
       },
-      "sample_activities": ["Dong Gali viewpoint", "Muzaferabad viewpoint", "forest walking trail"],
-      "itinerary_notes": "Illustrative suggestions only; verify weather, routes, and accommodation availability."
+      "sample_activities": [
+        "Dong Gali viewpoint",
+        "Muzaferabad viewpoint",
+        "forest walking trail"
+      ],
+      "itinerary_notes": "Illustrative suggestions only; verify weather, routes, and accommodation availability.",
+      "itinerary_templates": [
+        {
+          "kind": "same_day",
+          "title_hint": "Nathiagali day trip",
+          "activities": [
+            {
+              "time": "11:30",
+              "text": "Forest walk and viewpoint photo stop."
+            },
+            {
+              "time": "14:30",
+              "text": "Tea/lunch break before return."
+            }
+          ]
+        },
+        {
+          "kind": "arrival",
+          "title_hint": "Arrival in the Galiyat",
+          "activities": [
+            {
+              "time": "15:00",
+              "text": "Check in and enjoy the cool pine air."
+            },
+            {
+              "time": "17:00",
+              "text": "Easy walk near the bazaar/viewpoint."
+            }
+          ]
+        },
+        {
+          "kind": "core",
+          "title_hint": "Forest trails",
+          "activities": [
+            {
+              "time": "09:00",
+              "text": "Hike a forest walking trail at a relaxed pace."
+            },
+            {
+              "time": "13:00",
+              "text": "Lunch and rest at guesthouse/café."
+            },
+            {
+              "time": "16:00",
+              "text": "Visit a nearby viewpoint for mountain scenery."
+            }
+          ]
+        },
+        {
+          "kind": "departure",
+          "title_hint": "Morning viewpoint and return",
+          "activities": [
+            {
+              "time": "08:30",
+              "text": "Short morning viewpoint visit."
+            },
+            {
+              "time": "11:00",
+              "text": "Check out and begin return journey."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "swat",
@@ -71,20 +245,105 @@
       "room_capacity": 4,
       "travel_options": {
         "Budget": {
-          "transport": {"Public": "0.88", "Shared": "1.00", "Private": "1.28"},
-          "accommodation": {"Hostel": "0.80", "Guesthouse": "1.00", "Hotel": "1.25"}
+          "transport": {
+            "Public": "0.88",
+            "Shared": "1.00",
+            "Private": "1.28"
+          },
+          "accommodation": {
+            "Hostel": "0.80",
+            "Guesthouse": "1.00",
+            "Hotel": "1.25"
+          }
         },
         "Standard": {
-          "transport": {"Shared": "0.95", "Private": "1.12"},
-          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.22"}
+          "transport": {
+            "Shared": "0.95",
+            "Private": "1.12"
+          },
+          "accommodation": {
+            "Guesthouse": "1.00",
+            "Hotel": "1.22"
+          }
         },
         "Premium": {
-          "transport": {"Private": "1.00"},
-          "accommodation": {"Hotel": "1.00", "Resort": "1.40"}
+          "transport": {
+            "Private": "1.00"
+          },
+          "accommodation": {
+            "Hotel": "1.00",
+            "Resort": "1.40"
+          }
         }
       },
-      "sample_activities": ["Mingora bazaar", "Bahrain viewpoint", "local valley walk"],
-      "itinerary_notes": "Illustrative suggestions only; verify road conditions and local guidance."
+      "sample_activities": [
+        "Mingora bazaar",
+        "Bahrain viewpoint",
+        "local valley walk"
+      ],
+      "itinerary_notes": "Illustrative suggestions only; verify road conditions and local guidance.",
+      "itinerary_templates": [
+        {
+          "kind": "same_day",
+          "title_hint": "Swat same-day visit",
+          "activities": [
+            {
+              "time": "11:30",
+              "text": "Fizagat Park riverside stop."
+            },
+            {
+              "time": "14:00",
+              "text": "Quick local market visit before departure."
+            }
+          ]
+        },
+        {
+          "kind": "arrival",
+          "title_hint": "Arrival in Swat Valley",
+          "activities": [
+            {
+              "time": "15:30",
+              "text": "Arrive and settle in Mingora/Saidu area."
+            },
+            {
+              "time": "18:00",
+              "text": "Evening visit to Fizagat Park riverside."
+            }
+          ]
+        },
+        {
+          "kind": "core",
+          "title_hint": "Valley exploration",
+          "activities": [
+            {
+              "time": "09:00",
+              "text": "Visit Malam Jabba area or local viewpoint (weather permitting)."
+            },
+            {
+              "time": "13:30",
+              "text": "Lunch and rest."
+            },
+            {
+              "time": "16:00",
+              "text": "Explore local market/cultural spot and riverside."
+            }
+          ]
+        },
+        {
+          "kind": "departure",
+          "title_hint": "Culture and return",
+          "activities": [
+            {
+              "time": "09:30",
+              "text": "Visit Swat Museum or nearby heritage stop if open."
+            },
+            {
+              "time": "12:00",
+              "text": "Check out and start return journey."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "kalam",
@@ -99,20 +358,105 @@
       "room_capacity": 4,
       "travel_options": {
         "Budget": {
-          "transport": {"Public": "0.90", "Shared": "1.00", "Private": "1.30"},
-          "accommodation": {"Hostel": "0.82", "Guesthouse": "1.00", "Hotel": "1.25"}
+          "transport": {
+            "Public": "0.90",
+            "Shared": "1.00",
+            "Private": "1.30"
+          },
+          "accommodation": {
+            "Hostel": "0.82",
+            "Guesthouse": "1.00",
+            "Hotel": "1.25"
+          }
         },
         "Standard": {
-          "transport": {"Shared": "0.95", "Private": "1.12"},
-          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.20"}
+          "transport": {
+            "Shared": "0.95",
+            "Private": "1.12"
+          },
+          "accommodation": {
+            "Guesthouse": "1.00",
+            "Hotel": "1.20"
+          }
         },
         "Premium": {
-          "transport": {"Private": "1.00"},
-          "accommodation": {"Hotel": "1.00", "Resort": "1.40"}
+          "transport": {
+            "Private": "1.00"
+          },
+          "accommodation": {
+            "Hotel": "1.00",
+            "Resort": "1.40"
+          }
         }
       },
-      "sample_activities": ["Kalam valley viewpoint", "Mahodand Lake visit", "pine forest walk"],
-      "itinerary_notes": "Illustrative suggestions only; verify weather, access, and permits where applicable."
+      "sample_activities": [
+        "Kalam valley viewpoint",
+        "Mahodand Lake visit",
+        "pine forest walk"
+      ],
+      "itinerary_notes": "Illustrative suggestions only; verify weather, access, and permits where applicable.",
+      "itinerary_templates": [
+        {
+          "kind": "same_day",
+          "title_hint": "Kalam quick visit",
+          "activities": [
+            {
+              "time": "12:00",
+              "text": "Brief riverside and bazaar stop."
+            },
+            {
+              "time": "14:30",
+              "text": "Depart early for the road back."
+            }
+          ]
+        },
+        {
+          "kind": "arrival",
+          "title_hint": "Arrival in Kalam",
+          "activities": [
+            {
+              "time": "16:00",
+              "text": "Arrive, check in, and rest after mountain travel."
+            },
+            {
+              "time": "18:30",
+              "text": "Easy riverside walk near Kalam Bazaar."
+            }
+          ]
+        },
+        {
+          "kind": "core",
+          "title_hint": "Valley and river day",
+          "activities": [
+            {
+              "time": "09:00",
+              "text": "Explore Ushu Forest area."
+            },
+            {
+              "time": "13:00",
+              "text": "Lunch with valley views."
+            },
+            {
+              "time": "15:30",
+              "text": "Spend time by the Swat River and take photos."
+            }
+          ]
+        },
+        {
+          "kind": "departure",
+          "title_hint": "Last valley walk and return",
+          "activities": [
+            {
+              "time": "08:30",
+              "text": "Short morning riverside walk."
+            },
+            {
+              "time": "10:30",
+              "text": "Check out and begin careful return journey."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "hunza",
@@ -127,20 +471,105 @@
       "room_capacity": 3,
       "travel_options": {
         "Budget": {
-          "transport": {"Public": "0.90", "Shared": "1.00", "Private": "1.35"},
-          "accommodation": {"Hostel": "0.85", "Guesthouse": "1.00", "Hotel": "1.25"}
+          "transport": {
+            "Public": "0.90",
+            "Shared": "1.00",
+            "Private": "1.35"
+          },
+          "accommodation": {
+            "Hostel": "0.85",
+            "Guesthouse": "1.00",
+            "Hotel": "1.25"
+          }
         },
         "Standard": {
-          "transport": {"Shared": "0.95", "Private": "1.15"},
-          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.22"}
+          "transport": {
+            "Shared": "0.95",
+            "Private": "1.15"
+          },
+          "accommodation": {
+            "Guesthouse": "1.00",
+            "Hotel": "1.22"
+          }
         },
         "Premium": {
-          "transport": {"Private": "1.00"},
-          "accommodation": {"Hotel": "1.00", "Resort": "1.45"}
+          "transport": {
+            "Private": "1.00"
+          },
+          "accommodation": {
+            "Hotel": "1.00",
+            "Resort": "1.45"
+          }
         }
       },
-      "sample_activities": ["Karimabad viewpoint", "Altit Fort exterior visit", "local cultural walk"],
-      "itinerary_notes": "Illustrative suggestions only; verify route conditions and site opening information."
+      "sample_activities": [
+        "Karimabad viewpoint",
+        "Altit Fort exterior visit",
+        "local cultural walk"
+      ],
+      "itinerary_notes": "Illustrative suggestions only; verify route conditions and site opening information.",
+      "itinerary_templates": [
+        {
+          "kind": "same_day",
+          "title_hint": "Hunza highlights day",
+          "activities": [
+            {
+              "time": "11:00",
+              "text": "Karimabad viewpoint and quick heritage stop."
+            },
+            {
+              "time": "15:00",
+              "text": "Early departure for onward travel."
+            }
+          ]
+        },
+        {
+          "kind": "arrival",
+          "title_hint": "Arrival in Hunza",
+          "activities": [
+            {
+              "time": "15:00",
+              "text": "Check in and enjoy first views of the valley."
+            },
+            {
+              "time": "17:30",
+              "text": "Sunset walk near Karimabad."
+            }
+          ]
+        },
+        {
+          "kind": "core",
+          "title_hint": "Forts and viewpoints",
+          "activities": [
+            {
+              "time": "09:00",
+              "text": "Visit Altit Fort and nearby heritage area."
+            },
+            {
+              "time": "13:00",
+              "text": "Lunch with local Hunza flavors."
+            },
+            {
+              "time": "16:00",
+              "text": "Explore Baltit Fort / Eagle's Nest viewpoint area."
+            }
+          ]
+        },
+        {
+          "kind": "departure",
+          "title_hint": "Last views and return",
+          "activities": [
+            {
+              "time": "09:00",
+              "text": "Morning viewpoint/photo stop."
+            },
+            {
+              "time": "11:00",
+              "text": "Check out and begin return journey."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "skardu",
@@ -155,20 +584,105 @@
       "room_capacity": 3,
       "travel_options": {
         "Budget": {
-          "transport": {"Public": "0.90", "Shared": "1.00", "Private": "1.35"},
-          "accommodation": {"Hostel": "0.85", "Guesthouse": "1.00", "Hotel": "1.25"}
+          "transport": {
+            "Public": "0.90",
+            "Shared": "1.00",
+            "Private": "1.35"
+          },
+          "accommodation": {
+            "Hostel": "0.85",
+            "Guesthouse": "1.00",
+            "Hotel": "1.25"
+          }
         },
         "Standard": {
-          "transport": {"Shared": "0.95", "Private": "1.15"},
-          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.22"}
+          "transport": {
+            "Shared": "0.95",
+            "Private": "1.15"
+          },
+          "accommodation": {
+            "Guesthouse": "1.00",
+            "Hotel": "1.22"
+          }
         },
         "Premium": {
-          "transport": {"Private": "1.00"},
-          "accommodation": {"Hotel": "1.00", "Resort": "1.45"}
+          "transport": {
+            "Private": "1.00"
+          },
+          "accommodation": {
+            "Hotel": "1.00",
+            "Resort": "1.45"
+          }
         }
       },
-      "sample_activities": ["Shangrila Lake viewpoint", "Sadpara Lake walk", "local bazaar"],
-      "itinerary_notes": "Illustrative suggestions only; verify flights, road access, and weather."
+      "sample_activities": [
+        "Shangrila Lake viewpoint",
+        "Sadpara Lake walk",
+        "local bazaar"
+      ],
+      "itinerary_notes": "Illustrative suggestions only; verify flights, road access, and weather.",
+      "itinerary_templates": [
+        {
+          "kind": "same_day",
+          "title_hint": "Skardu same-day highlights",
+          "activities": [
+            {
+              "time": "11:00",
+              "text": "Quick lake or bazaar stop."
+            },
+            {
+              "time": "14:30",
+              "text": "Early transfer for return."
+            }
+          ]
+        },
+        {
+          "kind": "arrival",
+          "title_hint": "Arrival in Skardu",
+          "activities": [
+            {
+              "time": "15:00",
+              "text": "Check in and rest after travel."
+            },
+            {
+              "time": "18:00",
+              "text": "Evening walk around Skardu Bazaar."
+            }
+          ]
+        },
+        {
+          "kind": "core",
+          "title_hint": "Lakes and fort",
+          "activities": [
+            {
+              "time": "09:00",
+              "text": "Visit Upper Kachura Lake."
+            },
+            {
+              "time": "13:30",
+              "text": "Lunch and rest."
+            },
+            {
+              "time": "16:00",
+              "text": "Explore Shigar Fort or nearby scenic point."
+            }
+          ]
+        },
+        {
+          "kind": "departure",
+          "title_hint": "Morning scenery and return",
+          "activities": [
+            {
+              "time": "08:30",
+              "text": "Short morning scenic stop."
+            },
+            {
+              "time": "11:00",
+              "text": "Check out and transfer for return journey."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "naran",
@@ -183,20 +697,105 @@
       "room_capacity": 4,
       "travel_options": {
         "Budget": {
-          "transport": {"Public": "0.88", "Shared": "1.00", "Private": "1.30"},
-          "accommodation": {"Hostel": "0.80", "Guesthouse": "1.00", "Hotel": "1.25"}
+          "transport": {
+            "Public": "0.88",
+            "Shared": "1.00",
+            "Private": "1.30"
+          },
+          "accommodation": {
+            "Hostel": "0.80",
+            "Guesthouse": "1.00",
+            "Hotel": "1.25"
+          }
         },
         "Standard": {
-          "transport": {"Shared": "0.95", "Private": "1.12"},
-          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.22"}
+          "transport": {
+            "Shared": "0.95",
+            "Private": "1.12"
+          },
+          "accommodation": {
+            "Guesthouse": "1.00",
+            "Hotel": "1.22"
+          }
         },
         "Premium": {
-          "transport": {"Private": "1.00"},
-          "accommodation": {"Hotel": "1.00", "Resort": "1.40"}
+          "transport": {
+            "Private": "1.00"
+          },
+          "accommodation": {
+            "Hotel": "1.00",
+            "Resort": "1.40"
+          }
         }
       },
-      "sample_activities": ["Naran bazaar", "Saif-ul-Maluk viewpoint", "riverside walk"],
-      "itinerary_notes": "Illustrative suggestions only; verify seasonal access and road conditions."
+      "sample_activities": [
+        "Naran bazaar",
+        "Saif-ul-Maluk viewpoint",
+        "riverside walk"
+      ],
+      "itinerary_notes": "Illustrative suggestions only; verify seasonal access and road conditions.",
+      "itinerary_templates": [
+        {
+          "kind": "same_day",
+          "title_hint": "Naran same-day trip",
+          "activities": [
+            {
+              "time": "11:30",
+              "text": "Riverside and bazaar stop."
+            },
+            {
+              "time": "14:30",
+              "text": "Depart before evening road conditions change."
+            }
+          ]
+        },
+        {
+          "kind": "arrival",
+          "title_hint": "Arrival in Naran",
+          "activities": [
+            {
+              "time": "15:30",
+              "text": "Arrive and check in near Naran Bazaar."
+            },
+            {
+              "time": "18:00",
+              "text": "Riverside evening walk and dinner."
+            }
+          ]
+        },
+        {
+          "kind": "core",
+          "title_hint": "Valley day",
+          "activities": [
+            {
+              "time": "09:00",
+              "text": "Visit Saif-ul-Malook road/area as conditions allow."
+            },
+            {
+              "time": "13:30",
+              "text": "Lunch break in Naran."
+            },
+            {
+              "time": "16:00",
+              "text": "Explore riverside and local market."
+            }
+          ]
+        },
+        {
+          "kind": "departure",
+          "title_hint": "Last riverside stop and return",
+          "activities": [
+            {
+              "time": "08:30",
+              "text": "Morning riverside photo stop."
+            },
+            {
+              "time": "11:00",
+              "text": "Check out and begin return journey."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "lahore",
@@ -211,20 +810,109 @@
       "room_capacity": 4,
       "travel_options": {
         "Budget": {
-          "transport": {"Public": "0.85", "Shared": "1.00", "Private": "1.40"},
-          "accommodation": {"Hostel": "0.75", "Guesthouse": "1.00", "Hotel": "1.30"}
+          "transport": {
+            "Public": "0.85",
+            "Shared": "1.00",
+            "Private": "1.40"
+          },
+          "accommodation": {
+            "Hostel": "0.75",
+            "Guesthouse": "1.00",
+            "Hotel": "1.30"
+          }
         },
         "Standard": {
-          "transport": {"Shared": "0.95", "Private": "1.15"},
-          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.25"}
+          "transport": {
+            "Shared": "0.95",
+            "Private": "1.15"
+          },
+          "accommodation": {
+            "Guesthouse": "1.00",
+            "Hotel": "1.25"
+          }
         },
         "Premium": {
-          "transport": {"Private": "1.00"},
-          "accommodation": {"Hotel": "1.00", "Resort": "1.50"}
+          "transport": {
+            "Private": "1.00"
+          },
+          "accommodation": {
+            "Hotel": "1.00",
+            "Resort": "1.50"
+          }
         }
       },
-      "sample_activities": ["Lahore Fort exterior visit", "Badshahi Mosque exterior visit", "Anarkali bazaar"],
-      "itinerary_notes": "Illustrative suggestions only; verify opening hours and tickets independently."
+      "sample_activities": [
+        "Lahore Fort exterior visit",
+        "Badshahi Mosque exterior visit",
+        "Anarkali bazaar"
+      ],
+      "itinerary_notes": "Illustrative suggestions only; verify opening hours and tickets independently.",
+      "itinerary_templates": [
+        {
+          "kind": "same_day",
+          "title_hint": "Lahore day trip",
+          "activities": [
+            {
+              "time": "11:00",
+              "text": "Badshahi Mosque and Lahore Fort quick visit."
+            },
+            {
+              "time": "15:30",
+              "text": "Food stop and return journey."
+            }
+          ]
+        },
+        {
+          "kind": "arrival",
+          "title_hint": "Arrival in Lahore",
+          "activities": [
+            {
+              "time": "14:00",
+              "text": "Check in and head toward the Walled City area."
+            },
+            {
+              "time": "17:00",
+              "text": "Visit Badshahi Mosque surroundings and take photos."
+            },
+            {
+              "time": "20:00",
+              "text": "Dinner at a local food spot."
+            }
+          ]
+        },
+        {
+          "kind": "core",
+          "title_hint": "History and culture",
+          "activities": [
+            {
+              "time": "09:30",
+              "text": "Explore Lahore Fort and nearby heritage sites."
+            },
+            {
+              "time": "13:30",
+              "text": "Lunch and rest."
+            },
+            {
+              "time": "16:30",
+              "text": "Stroll through Shalimar Gardens or local cultural area."
+            }
+          ]
+        },
+        {
+          "kind": "departure",
+          "title_hint": "Museum and return",
+          "activities": [
+            {
+              "time": "10:00",
+              "text": "Optional museum/market stop for souvenirs."
+            },
+            {
+              "time": "13:00",
+              "text": "Check out and begin return journey."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "islamabad",
@@ -239,20 +927,105 @@
       "room_capacity": 4,
       "travel_options": {
         "Budget": {
-          "transport": {"Public": "0.85", "Shared": "1.00", "Private": "1.35"},
-          "accommodation": {"Hostel": "0.78", "Guesthouse": "1.00", "Hotel": "1.28"}
+          "transport": {
+            "Public": "0.85",
+            "Shared": "1.00",
+            "Private": "1.35"
+          },
+          "accommodation": {
+            "Hostel": "0.78",
+            "Guesthouse": "1.00",
+            "Hotel": "1.28"
+          }
         },
         "Standard": {
-          "transport": {"Shared": "0.95", "Private": "1.12"},
-          "accommodation": {"Guesthouse": "1.00", "Hotel": "1.22"}
+          "transport": {
+            "Shared": "0.95",
+            "Private": "1.12"
+          },
+          "accommodation": {
+            "Guesthouse": "1.00",
+            "Hotel": "1.22"
+          }
         },
         "Premium": {
-          "transport": {"Private": "1.00"},
-          "accommodation": {"Hotel": "1.00", "Resort": "1.45"}
+          "transport": {
+            "Private": "1.00"
+          },
+          "accommodation": {
+            "Hotel": "1.00",
+            "Resort": "1.45"
+          }
         }
       },
-      "sample_activities": ["Faisal Mosque exterior visit", "Daman-e-Koh viewpoint", "Pakistan Monument exterior visit"],
-      "itinerary_notes": "Illustrative suggestions only; verify opening hours and local transport options."
+      "sample_activities": [
+        "Faisal Mosque exterior visit",
+        "Daman-e-Koh viewpoint",
+        "Pakistan Monument exterior visit"
+      ],
+      "itinerary_notes": "Illustrative suggestions only; verify opening hours and local transport options.",
+      "itinerary_templates": [
+        {
+          "kind": "same_day",
+          "title_hint": "Islamabad day trip",
+          "activities": [
+            {
+              "time": "11:00",
+              "text": "Faisal Mosque and Daman-e-Koh quick stops."
+            },
+            {
+              "time": "15:00",
+              "text": "Rawal Lake stop before departure."
+            }
+          ]
+        },
+        {
+          "kind": "arrival",
+          "title_hint": "Arrival in Islamabad",
+          "activities": [
+            {
+              "time": "14:00",
+              "text": "Check in and relax."
+            },
+            {
+              "time": "17:00",
+              "text": "Visit Daman-e-Koh for city views."
+            }
+          ]
+        },
+        {
+          "kind": "core",
+          "title_hint": "Landmarks and lake",
+          "activities": [
+            {
+              "time": "09:30",
+              "text": "Visit Faisal Mosque."
+            },
+            {
+              "time": "13:00",
+              "text": "Lunch break."
+            },
+            {
+              "time": "16:00",
+              "text": "Spend time at Rawal Lake promenade."
+            }
+          ]
+        },
+        {
+          "kind": "departure",
+          "title_hint": "Morning view and return",
+          "activities": [
+            {
+              "time": "09:00",
+              "text": "Short morning walk/viewpoint stop."
+            },
+            {
+              "time": "11:00",
+              "text": "Check out and begin return journey."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

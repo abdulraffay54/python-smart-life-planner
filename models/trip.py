@@ -159,6 +159,23 @@ def _validate_feasibility(data: dict) -> dict:
     }
 
 
+def normalize_itinerary_item(item: object, field: str) -> dict:
+    if isinstance(item, str):
+        return {"time": "", "text": require_string(item, field, max_length=500)}
+    if not isinstance(item, dict):
+        raise ValidationError(f"{field} must be a string or object.", {"field": field})
+    time_value = item.get("time", item.get("at", ""))
+    text_value = item.get("text", item.get("activity", item.get("label", item.get("description"))))
+    time = "" if time_value in (None, "") else require_string(time_value, f"{field}.time", max_length=20)
+    text = require_string(text_value, f"{field}.text", max_length=500)
+    return {"time": time, "text": text}
+
+
+def itinerary_item_text(item: object) -> str:
+    normalized = normalize_itinerary_item(item, "itinerary.item")
+    return f"{normalized['time']} {normalized['text']}".strip() if normalized["time"] else normalized["text"]
+
+
 def _validate_itinerary(data: object, days: int) -> list[dict]:
     if not isinstance(data, list) or not data:
         raise ValidationError("Trip itinerary must be a non-empty list.", {"field": "itinerary"})
@@ -185,13 +202,11 @@ def _validate_itinerary(data: object, days: int) -> list[dict]:
             raise ValidationError(
                 f"Itinerary day {day} must have items.", {"field": f"itinerary[{index}].items"}
             )
-        for item_index, item in enumerate(items, start=1):
-            require_string(
-                item,
-                f"itinerary[{day}].items[{item_index}]",
-                max_length=500,
-            )
-        validated.append({"day": day, "title": title, "items": list(items)})
+        normalized_items = [
+            normalize_itinerary_item(item, f"itinerary[{day}].items[{item_index}]")
+            for item_index, item in enumerate(items, start=1)
+        ]
+        validated.append({"day": day, "title": title, "items": normalized_items})
     if seen != set(range(1, days + 1)):
         raise ValidationError(
             "Trip itinerary must contain one entry for every day.", {"field": "itinerary"}
@@ -210,6 +225,8 @@ class Trip:
     revision: int = 1
     created_at: str = ""
     updated_at: str = ""
+    source: str = ""
+    demo_seed_id: str = ""
 
     @classmethod
     def from_dict(cls, data: dict, settings: dict) -> "Trip":
@@ -218,6 +235,14 @@ class Trip:
         status = validate_choice(data.get("status"), ("confirmed",), "trip.status")
         inputs = TripInputs.from_dict(data.get("inputs"), settings)
         itinerary = _validate_itinerary(data.get("itinerary"), inputs.days)
+        source = data.get("source", "")
+        demo_seed_id = data.get("demo_seed_id", "")
+        source = "" if source in (None, "") else require_string(source, "trip.source", max_length=50)
+        demo_seed_id = (
+            ""
+            if demo_seed_id in (None, "")
+            else require_string(demo_seed_id, "trip.demo_seed_id", max_length=100)
+        )
         return cls(
             id=require_string(data.get("id"), "trip.id", max_length=100),
             status=status,
@@ -228,10 +253,12 @@ class Trip:
             revision=validate_integer(data.get("revision", 1), "revision", min_value=1),
             created_at=require_string(data.get("created_at", ""), "created_at", max_length=100),
             updated_at=require_string(data.get("updated_at", ""), "updated_at", max_length=100),
+            source=source,
+            demo_seed_id=demo_seed_id,
         )
 
     def to_dict(self) -> dict:
-        return {
+        data = {
             "id": self.id,
             "revision": self.revision,
             "status": self.status,
@@ -242,3 +269,8 @@ class Trip:
             "feasibility": dict(self.feasibility),
             "itinerary": self.itinerary,
         }
+        if self.source:
+            data["source"] = self.source
+        if self.demo_seed_id:
+            data["demo_seed_id"] = self.demo_seed_id
+        return data
