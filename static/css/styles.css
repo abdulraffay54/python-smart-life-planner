@@ -226,12 +226,12 @@ html[data-type="software"] .focus :focus-visible { outline-color: var(--accent);
   transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 .rail-link svg { width: 17px; height: 17px; flex: 0 0 17px; stroke-width: 1.6; }
-.rail-link:hover { background: var(--rail-surface); color: var(--rail-ink); }
+.rail-link:hover { background: var(--rail-surface)!important; color: var(--rail-ink)!important; }
 .rail-link[aria-current="page"] {
   background: var(--accent);
   color: var(--accent-ink);
 }
-.rail-link[aria-current="page"]:hover { background: var(--accent); color: var(--accent-ink); }
+.rail-link[aria-current="page"]:hover { background: var(--accent)!important; color: var(--accent-ink)!important; }
 .rail-link .rail-count {
   margin-left: auto;
   font-family: var(--font-mono);
