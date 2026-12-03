@@ -121,7 +121,13 @@ class PDFReportGenerator(ReportGenerator):
         for day in trip.itinerary:
             story.append(Paragraph(f"Day {day['day']}: {escape(day['title'])}", self.body_style))
             for item in day["items"]:
-                story.append(Paragraph(f"&bull; {escape(item)}", self.small_style))
+                if isinstance(item, dict):
+                    time = str(item.get("time", "")).strip()
+                    text = str(item.get("text", item.get("activity", ""))).strip()
+                    label = f"{time} - {text}" if time else text
+                else:
+                    label = str(item)
+                story.append(Paragraph(f"&bull; {escape(label)}", self.small_style))
             story.append(Spacer(1, 4))
         document.build(story, **self._footer_callbacks(developer))
 

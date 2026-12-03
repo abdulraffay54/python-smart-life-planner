@@ -330,7 +330,12 @@ class CommandLineInterface:
             for day in estimate["itinerary"]:
                 print(f"Day {day['day']}: {day['title']}")
                 for item in day["items"]:
-                    print(f"  - {item}")
+                    if isinstance(item, dict):
+                        time = item.get("time", "")
+                        text = item.get("text", item.get("activity", ""))
+                        print(f"  - {f'{time} ' if time else ''}{text}".strip())
+                    else:
+                        print(f"  - {item}")
 
     def _print_alternatives(self, result: dict) -> None:
         print_rule("TRIP ALTERNATIVES")

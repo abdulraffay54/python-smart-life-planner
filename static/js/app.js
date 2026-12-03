@@ -4,6 +4,7 @@ import { initBudgets } from "./budgets.js";
 import { initReports, loadReports } from "./reports.js";
 
 const VIEW_KEY = "slp:activeView";
+const SIDEBAR_KEY = "slp:sidebarCollapsed";
 const VIEW_NAMES = {
   dashboard: "Dashboard",
   trips: "Trip planner",
@@ -13,15 +14,52 @@ const VIEW_NAMES = {
 };
 
 const shell = document.getElementById("appShell");
-const menuButton = document.getElementById("menuBtn");
+const sidebarControl = document.getElementById("sidebarControl");
 const railScrim = document.getElementById("railScrim");
+const mobileNav = window.matchMedia("(max-width: 980px)");
+let desktopCollapsedPref = false;
+
+function isMobileNav() {
+  return mobileNav.matches;
+}
+
+function syncSidebarControl() {
+  if (!sidebarControl || !shell) return;
+  const mobile = isMobileNav();
+  const navOpen = shell.classList.contains("nav-open");
+  const collapsed = shell.classList.contains("sidebar-collapsed");
+  sidebarControl.dataset.mode = mobile ? "mobile" : "desktop";
+  sidebarControl.dataset.state = mobile ? (navOpen ? "open" : "closed") : (collapsed ? "collapsed" : "expanded");
+  sidebarControl.setAttribute("aria-expanded", String(mobile && navOpen));
+  if (mobile) {
+    sidebarControl.setAttribute("aria-pressed", "false");
+    const label = navOpen ? "Close navigation menu" : "Open navigation menu";
+    sidebarControl.setAttribute("aria-label", label);
+    sidebarControl.setAttribute("title", label);
+  } else {
+    sidebarControl.setAttribute("aria-pressed", String(collapsed));
+    const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+    sidebarControl.setAttribute("aria-label", label);
+    sidebarControl.setAttribute("title", label);
+  }
+}
 
 function setNav(open) {
-  if (!shell || !menuButton) return;
-  shell.classList.toggle("nav-open", open);
-  document.body.classList.toggle("nav-open-body", open);
-  menuButton.setAttribute("aria-expanded", String(open));
-  menuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+  if (!shell) return;
+  const shouldOpen = Boolean(open) && isMobileNav();
+  shell.classList.toggle("nav-open", shouldOpen);
+  document.body.classList.toggle("nav-open-body", shouldOpen);
+  if (railScrim) railScrim.tabIndex = shouldOpen ? 0 : -1;
+  syncSidebarControl();
+}
+
+function applySidebarCollapsed(collapsed) {
+  if (!shell) return;
+  desktopCollapsedPref = Boolean(collapsed);
+  const isCollapsed = desktopCollapsedPref && !isMobileNav();
+  shell.classList.toggle("sidebar-collapsed", isCollapsed);
+  document.documentElement.classList.toggle("sidebar-collapsed-init", desktopCollapsedPref);
+  syncSidebarControl();
 }
 
 function monthLabel(month) {
@@ -207,14 +245,39 @@ async function showView(name) {
 }
 
 async function boot() {
-  if (menuButton) {
-    menuButton.addEventListener("click", () => setNav(!shell.classList.contains("nav-open")));
+  if (sidebarControl && shell) {
+    sidebarControl.addEventListener("click", () => {
+      if (isMobileNav()) {
+        setNav(!shell.classList.contains("nav-open"));
+        return;
+      }
+      const next = !desktopCollapsedPref;
+      desktopCollapsedPref = next;
+      try { localStorage.setItem(SIDEBAR_KEY, next ? "1" : "0"); } catch (_) {}
+      applySidebarCollapsed(next);
+    });
   }
   if (railScrim) {
     railScrim.addEventListener("click", () => setNav(false));
   }
+  const handleViewportChange = () => {
+    try {
+      desktopCollapsedPref = localStorage.getItem(SIDEBAR_KEY) === "1";
+    } catch (_) {}
+    applySidebarCollapsed(desktopCollapsedPref);
+    if (!isMobileNav()) setNav(false);
+    syncSidebarControl();
+  };
+  if (typeof mobileNav.addEventListener === "function") {
+    mobileNav.addEventListener("change", handleViewportChange);
+  } else if (typeof mobileNav.addListener === "function") {
+    mobileNav.addListener(handleViewportChange);
+  }
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") setNav(false);
+    if (event.key === "Escape" && shell?.classList.contains("nav-open")) {
+      setNav(false);
+      sidebarControl?.focus();
+    }
   });
   document.querySelectorAll("button[data-view]").forEach((button) => {
     button.addEventListener("click", () => showView(button.dataset.view));
@@ -228,9 +291,13 @@ async function boot() {
   let savedView = "dashboard";
   try {
     savedView = localStorage.getItem(VIEW_KEY) || "dashboard";
+    desktopCollapsedPref = localStorage.getItem(SIDEBAR_KEY) === "1";
   } catch (_) {
     /* storage can be unavailable in private browsing */
+    desktopCollapsedPref = false;
   }
+  applySidebarCollapsed(desktopCollapsedPref);
+  setNav(false);
   await showView(savedView);
 }
 

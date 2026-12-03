@@ -212,6 +212,14 @@ function renderEstimate(estimate) {
     ])}`;
 }
 
+function itineraryText(item) {
+  if (item && typeof item === "object") {
+    const time = item.time ? `${item.time} ` : "";
+    return `${time}${item.text || item.activity || item.label || ""}`.trim();
+  }
+  return String(item ?? "");
+}
+
 function renderItinerary(items) {
   $("tripItinerary").classList.remove("placeholder");
   $("tripItinerary").innerHTML = `
@@ -221,7 +229,7 @@ function renderItinerary(items) {
           <span class="day__num" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
           <div class="day__body">
             <h4>${escapeHtml(day.title)}</h4>
-            <ul>${day.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+            <ul>${day.items.map((item) => `<li>${escapeHtml(itineraryText(item))}</li>`).join("")}</ul>
           </div>
         </li>`).join("")}
     </ol>`;
