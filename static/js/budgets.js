@@ -31,13 +31,21 @@ async function loadBudgetTypes() {
   $("budgetType").innerHTML = budgetTypes.map((type) => `<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`).join("");
 }
 
+function meterWidth(value, total) {
+  const used = Number(value);
+  const ceiling = Number(total);
+  if (!Number.isFinite(used) || !Number.isFinite(ceiling) || ceiling <= 0) return 0;
+  return Math.max(0, Math.min(100, (used / ceiling) * 100));
+}
+
 async function loadBudgets() {
   const data = await api("/api/budgets");
-  const options = data.budgets.map((budget) => `<option value="${escapeHtml(budget.id)}">${escapeHtml(budget.month)} — ${escapeHtml(budget.type)}</option>`).join("");
+  const options = data.budgets.map((budget) => `<option value="${escapeHtml(budget.id)}">${escapeHtml(budget.month)} · ${escapeHtml(budget.type)} · ${escapeHtml(budget.status)}</option>`).join("");
   $("budgetSelect").innerHTML = options || "<option value=''>No budgets yet</option>";
+  $("budgetHistory").classList.remove("placeholder");
   $("budgetHistory").innerHTML = data.budgets.length
-    ? `<table><thead><tr><th>Month</th><th>Type</th><th>Available</th><th>Status</th></tr></thead><tbody>${data.budgets.map((budget) => `<tr><td>${escapeHtml(budget.month)}</td><td>${escapeHtml(budget.type)}</td><td>${formatPkr(budget.available_amount)}</td><td>${escapeHtml(budget.status)}</td></tr>`).join("")}</tbody></table>`
-    : "<p class='placeholder'>No budgets yet.</p>";
+    ? `<div class="table-wrap"><table><thead><tr><th>Month</th><th>Type</th><th class="num">Available</th><th>Status</th></tr></thead><tbody>${data.budgets.map((budget) => `<tr><td><strong>${escapeHtml(budget.month)}</strong></td><td>${escapeHtml(budget.type)}</td><td class="num">${formatPkr(budget.available_amount)}</td><td><span class="badge ${budget.status === "confirmed" ? "good" : ""}">${escapeHtml(budget.status)}</span></td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty-state"><p class="empty-state__title">No budgets yet</p><p class="empty-state__text">Create the first monthly budget and its default categories will be ready to plan.</p></div>`;
   if (currentBudget && data.budgets.some((item) => item.id === currentBudget.id)) {
     $("budgetSelect").value = currentBudget.id;
   } else if (data.budgets.length) {
@@ -61,10 +69,12 @@ async function loadBudget(budgetId) {
 }
 
 function renderEmpty() {
-  $("categoryList").innerHTML = "<p class='placeholder'>Create or select a budget to manage categories.</p>";
-  $("expenseList").innerHTML = "<p class='placeholder'>No expenses yet.</p>";
+  const noBudget = `<div class="empty-state"><p class="empty-state__title">No budget selected</p><p class="empty-state__text">Create this month's budget or choose one from the list to manage categories and expenses.</p></div>`;
+  for (const id of ["categoryList", "expenseList", "budgetSummary"]) {
+    $(id).classList.remove("placeholder");
+    $(id).innerHTML = noBudget;
+  }
   $("expenseCategory").innerHTML = "<option value=''>No categories</option>";
-  $("budgetSummary").innerHTML = "<p class='placeholder'>Create or select a budget to see a summary.</p>";
 }
 
 function renderBudget() {
@@ -75,21 +85,35 @@ function renderBudget() {
 }
 
 function renderCategories() {
+  $("categoryList").classList.remove("placeholder");
   if (!currentBudget.categories.length) {
-    $("categoryList").innerHTML = "<p class='placeholder'>No categories yet.</p>";
+    $("categoryList").innerHTML = `
+      <div class="empty-state">
+        <p class="empty-state__title">No categories yet</p>
+        <p class="empty-state__text">Add a category with a planned amount before recording expenses against it.</p>
+      </div>`;
     return;
   }
+  const breakdown = Object.fromEntries((currentBudget.summary.category_breakdown || []).map((row) => [row.id, row]));
   $("categoryList").innerHTML = `
-    <table><thead><tr><th>Name</th><th>Planned</th><th>Type</th><th>Actions</th></tr></thead><tbody>
-    ${currentBudget.categories.map((category) => `<tr>
-      <td>${escapeHtml(category.name)}${category.active ? "" : " (archived)"}</td>
-      <td>${formatPkr(category.planned_amount)}</td>
-      <td>${category.treat_as_savings ? "Savings transfer" : "Expense"}</td>
-      <td class="row-actions">
-        <button type="button" data-action="edit" data-id="${escapeHtml(category.id)}">Edit</button>
-        <button type="button" class="danger" data-action="delete" data-id="${escapeHtml(category.id)}">Delete</button>
-        <button type="button" class="secondary" data-action="archive" data-id="${escapeHtml(category.id)}">Archive</button>
-      </td></tr>`).join("")}</tbody></table>`;
+    <div class="table-wrap">
+      <table><thead><tr><th>Name</th><th class="num">Planned</th><th class="num">Actual</th><th class="num">Difference</th><th>Type</th><th>Actions</th></tr></thead><tbody>
+      ${currentBudget.categories.map((category) => {
+        const row = breakdown[category.id] || {};
+        const overspent = Boolean(row.overspent);
+        return `<tr>
+          <td><strong>${escapeHtml(category.name)}</strong>${category.active ? "" : ' <span class="badge">archived</span>'}</td>
+          <td class="num">${formatPkr(category.planned_amount)}</td>
+          <td class="num">${formatPkr(row.actual || "0")}</td>
+          <td class="num ${overspent ? "error" : ""}">${formatPkr(row.difference || "0")}</td>
+          <td>${category.treat_as_savings ? "Savings transfer" : "Expense"}</td>
+          <td class="row-actions">
+            <button type="button" class="small" data-action="edit" data-id="${escapeHtml(category.id)}">Edit</button>
+            <button type="button" class="small" data-action="archive" data-id="${escapeHtml(category.id)}">Archive</button>
+            <button type="button" class="small danger" data-action="delete" data-id="${escapeHtml(category.id)}">Delete</button>
+          </td></tr>`;
+      }).join("")}</tbody></table>
+    </div>`;
 }
 
 function renderExpenseCategoryOptions() {
@@ -100,39 +124,65 @@ function renderExpenseCategoryOptions() {
 }
 
 function renderExpenses() {
+  $("expenseList").classList.remove("placeholder");
   if (!currentBudget.expenses.length) {
-    $("expenseList").innerHTML = "<p class='placeholder'>No expenses recorded yet.</p>";
+    $("expenseList").innerHTML = `
+      <div class="empty-state">
+        <p class="empty-state__title">No expenses recorded yet</p>
+        <p class="empty-state__text">Log a purchase here and the monthly summary will compare it with the category plan.</p>
+      </div>`;
     return;
   }
   const categoryNames = Object.fromEntries(currentBudget.categories.map((item) => [item.id, item.name]));
   $("expenseList").innerHTML = `
-    <table><thead><tr><th>Description</th><th>Category</th><th>Amount</th><th>Date</th><th>Actions</th></tr></thead><tbody>
-    ${currentBudget.expenses.map((expense) => `<tr>
-      <td>${escapeHtml(expense.description)}</td>
-      <td>${escapeHtml(categoryNames[expense.category_id] || expense.category_id)}</td>
-      <td>${formatPkr(expense.amount)}</td>
-      <td>${escapeHtml(expense.date)}</td>
-      <td class="row-actions">
-        <button type="button" data-action="edit" data-id="${escapeHtml(expense.id)}">Edit</button>
-        <button type="button" class="danger" data-action="delete" data-id="${escapeHtml(expense.id)}">Delete</button>
-      </td></tr>`).join("")}</tbody></table>`;
+    <div class="table-wrap">
+      <table><thead><tr><th>Description</th><th>Category</th><th class="num">Amount</th><th>Date</th><th>Actions</th></tr></thead><tbody>
+      ${currentBudget.expenses.map((expense) => `<tr>
+        <td><strong>${escapeHtml(expense.description)}</strong></td>
+        <td>${escapeHtml(categoryNames[expense.category_id] || expense.category_id)}</td>
+        <td class="num">${formatPkr(expense.amount)}</td>
+        <td>${escapeHtml(expense.date)}</td>
+        <td class="row-actions">
+          <button type="button" class="small" data-action="edit" data-id="${escapeHtml(expense.id)}">Edit</button>
+          <button type="button" class="small danger" data-action="delete" data-id="${escapeHtml(expense.id)}">Delete</button>
+        </td></tr>`).join("")}</tbody></table>
+    </div>`;
 }
 
 function renderSummary() {
   const s = currentBudget.summary;
+  $("budgetSummary").classList.remove("placeholder");
+  const plannedWidth = meterWidth(s.planned_total, s.available_amount);
+  const actualWidth = meterWidth(s.actual_total, s.available_amount);
+  const savingsWidth = meterWidth(s.savings, s.available_amount);
+  const flags = [
+    s.overall_overspent ? `<span class="badge over">Overall overspending</span>` : "",
+    s.over_allocated ? `<span class="badge over">Over-allocated plan</span>` : "",
+  ].filter(Boolean).join(" ");
   $("budgetSummary").innerHTML = `
-    <table><tbody>
-      <tr><th>Available amount</th><td>${formatPkr(s.available_amount)}</td></tr>
-      <tr><th>Total planned</th><td>${formatPkr(s.planned_total)}</td></tr>
-      <tr><th>Total actual</th><td>${formatPkr(s.actual_total)}</td></tr>
-      <tr><th>Unallocated</th><td>${formatPkr(s.unallocated)}</td></tr>
-      <tr><th>Remaining balance</th><td>${formatPkr(s.remaining_cash)}</td></tr>
-      <tr><th>Savings</th><td>${formatPkr(s.savings)}</td></tr>
-      <tr><th>Savings percentage</th><td>${escapeHtml(s.savings_percentage)}%</td></tr>
-      <tr><th>Overall overspending</th><td>${s.overall_overspent ? "<span class='badge over'>Yes</span>" : "No"}</td></tr>
-      <tr><th>Over-allocated plan</th><td>${s.over_allocated ? "<span class='badge over'>Yes</span>" : "No"}</td></tr>
-    </tbody></table>
-    <p>Overspending categories: ${escapeHtml(s.category_overspending.join(", ") || "None")}</p>`;
+    <div class="stat-grid stat-grid--3">
+      <div class="stat"><p class="stat__label">Available</p><p class="stat__value">${formatPkr(s.available_amount)}</p></div>
+      <div class="stat"><p class="stat__label">Planned</p><p class="stat__value">${formatPkr(s.planned_total)}</p></div>
+      <div class="stat ${s.overall_overspent ? "stat--bad" : "stat--good"}"><p class="stat__label">Actual</p><p class="stat__value">${formatPkr(s.actual_total)}</p></div>
+      <div class="stat"><p class="stat__label">Unallocated</p><p class="stat__value">${formatPkr(s.unallocated)}</p></div>
+      <div class="stat ${Number(s.remaining_cash) < 0 ? "stat--bad" : ""}"><p class="stat__label">Remaining</p><p class="stat__value">${formatPkr(s.remaining_cash)}</p></div>
+      <div class="stat"><p class="stat__label">Savings</p><p class="stat__value">${formatPkr(s.savings)}</p></div>
+    </div>
+    <div class="summary-meters">
+      <div class="summary-row">
+        <div class="summary-row__head"><span>Planned against available</span><span>${formatPkr(s.planned_total)} / ${formatPkr(s.available_amount)}</span></div>
+        <div class="meter" aria-hidden="true"><span style="width:${plannedWidth}%"></span></div>
+      </div>
+      <div class="summary-row">
+        <div class="summary-row__head"><span>Actual against available</span><span>${formatPkr(s.actual_total)} / ${formatPkr(s.available_amount)}</span></div>
+        <div class="meter ${s.overall_overspent ? "meter--bad" : "meter--accent"}" aria-hidden="true"><span style="width:${actualWidth}%"></span></div>
+      </div>
+      <div class="summary-row">
+        <div class="summary-row__head"><span>Savings set aside</span><span>${escapeHtml(s.savings_percentage)}%</span></div>
+        <div class="meter" aria-hidden="true"><span style="width:${savingsWidth}%"></span></div>
+      </div>
+    </div>
+    <p class="summary-note">${flags || "No overspending or over-allocation flags."} · Overspending categories: ${escapeHtml((s.category_overspending || []).join(", ") || "None")}</p>`;
 }
 
 async function handleCreateBudget(event) {

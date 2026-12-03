@@ -189,38 +189,62 @@ function renderEstimate(estimate) {
   const f = estimate.feasibility;
   const c = estimate.costs;
   const badgeClass = f.status === "Over Budget" ? "over" : "good";
+  $("tripEstimate").classList.remove("placeholder");
   $("tripEstimate").innerHTML = `
-    <p><strong>Destination:</strong> ${escapeHtml(estimate.destination.name)}</p>
-    <p><span class="badge ${badgeClass}">${escapeHtml(f.status)}</span></p>
+    <div class="estimate__head">
+      <div>
+        <p class="panel-label">Destination</p>
+        <h3>${escapeHtml(estimate.destination.name)}</h3>
+        <p class="estimate__meta">${escapeHtml(estimate.inputs.travellers)} traveller(s) · ${escapeHtml(estimate.inputs.days)} days / ${escapeHtml(estimate.inputs.nights)} nights</p>
+      </div>
+      <span class="badge ${badgeClass}">${escapeHtml(f.status)}</span>
+    </div>
+    <div class="stat-grid stat-grid--3">
+      <div class="stat"><p class="stat__label">Total estimate</p><p class="stat__value">${formatPkr(c.total)}</p></div>
+      <div class="stat ${Number(f.remaining_budget) < 0 ? "stat--bad" : "stat--good"}"><p class="stat__label">Remaining budget</p><p class="stat__value">${formatPkr(f.remaining_budget)}</p></div>
+      <div class="stat"><p class="stat__label">Per person</p><p class="stat__value">${formatPkr(f.cost_per_person)}</p></div>
+    </div>
     ${moneyTable([
       ["Transportation", c.transportation], [`Accommodation (${c.required_rooms} room(s))`, c.accommodation],
       ["Food", c.food], ["Activities", c.activities], ["Miscellaneous", c.miscellaneous],
       ["Emergency allowance", c.emergency_allowance], ["Total estimated cost", c.total],
-      ["Cost per person", f.cost_per_person], ["Remaining budget", f.remaining_budget], ["Shortage", f.shortage],
+      ["Shortage", f.shortage],
     ])}`;
 }
 
 function renderItinerary(items) {
-  $("tripItinerary").innerHTML = items.map((day) => `
-    <div class="panel"><h4>${escapeHtml(day.title)}</h4>
-      <ul>${day.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
-    </div>`).join("");
+  $("tripItinerary").classList.remove("placeholder");
+  $("tripItinerary").innerHTML = `
+    <ol class="timeline">
+      ${items.map((day, index) => `
+        <li class="day">
+          <span class="day__num" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
+          <div class="day__body">
+            <h4>${escapeHtml(day.title)}</h4>
+            <ul>${day.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+          </div>
+        </li>`).join("")}
+    </ol>`;
 }
 
 function renderAlternatives(result) {
   if (!result.alternatives.length) {
+    $("tripAlternatives").classList.remove("placeholder");
     $("tripAlternatives").innerHTML = `<p>${escapeHtml(result.messages.join(" "))}</p>`;
     return;
   }
   const increase = result.budget_increase || {};
+  $("tripAlternatives").classList.remove("placeholder");
   $("tripAlternatives").innerHTML = `
     <p>${escapeHtml(result.messages.join(" "))}</p>
     ${increase.minimum_budget_required ? `<p>Minimum budget for current plan: ${formatPkr(increase.minimum_budget_required)}. Additional needed: ${formatPkr(increase.additional_budget_needed)}.</p>` : ""}
-    <table><thead><tr><th>Destination</th><th>Changes</th><th>Total</th><th>Remaining</th></tr></thead>
-      <tbody>${result.alternatives.map((alt) => {
-        const changes = Object.entries(alt.changes).map(([key, value]) => `${key}: ${value.from} → ${value.to}`).join("; ") || "none";
-        return `<tr><td>${escapeHtml(alt.destination.name)}</td><td>${escapeHtml(changes)}</td><td>${formatPkr(alt.costs.total)}</td><td>${formatPkr(alt.feasibility.remaining_budget)}</td></tr>`;
-      }).join("")}</tbody></table>`;
+    <div class="table-wrap">
+      <table><thead><tr><th>Destination</th><th>Changes</th><th class="num">Total</th><th class="num">Remaining</th></tr></thead>
+        <tbody>${result.alternatives.map((alt) => {
+          const changes = Object.entries(alt.changes).map(([key, value]) => `${key}: ${value.from} → ${value.to}`).join("; ") || "none";
+          return `<tr><td><strong>${escapeHtml(alt.destination.name)}</strong></td><td>${escapeHtml(changes)}</td><td class="num">${formatPkr(alt.costs.total)}</td><td class="num">${formatPkr(alt.feasibility.remaining_budget)}</td></tr>`;
+        }).join("")}</tbody></table>
+    </div>`;
 }
 
 function renderComparison(preview) {
@@ -237,22 +261,29 @@ function renderComparison(preview) {
 
 async function loadTrips() {
   const data = await api("/api/trips");
+  $("savedTrips").classList.remove("placeholder");
   if (!data.trips.length) {
-    $("savedTrips").innerHTML = "<p class='placeholder'>No saved trips yet.</p>";
+    $("savedTrips").innerHTML = `
+      <div class="empty-state">
+        <p class="empty-state__title">No saved trips yet</p>
+        <p class="empty-state__text">Estimate a route above, then confirm it to keep the plan with its cost breakdown and itinerary.</p>
+      </div>`;
     return;
   }
   $("savedTrips").innerHTML = `
-    <table><thead><tr><th>Destination</th><th>Duration</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
-    <tbody>${data.trips.map((trip) => `<tr>
-      <td>${escapeHtml(trip.inputs.destination_id)}</td>
-      <td>${trip.inputs.days}d / ${trip.inputs.nights}n</td>
-      <td>${formatPkr(trip.costs.total)}</td>
-      <td>${escapeHtml(trip.feasibility.status)}</td>
-      <td class="row-actions">
-        <button type="button" data-action="edit" data-id="${escapeHtml(trip.id)}">Edit</button>
-        <button type="button" data-action="report" data-id="${escapeHtml(trip.id)}">PDF</button>
-        <button type="button" class="danger" data-action="delete" data-id="${escapeHtml(trip.id)}">Delete</button>
-      </td></tr>`).join("")}</tbody></table>`;
+    <div class="table-wrap">
+      <table><thead><tr><th>Destination</th><th>Duration</th><th class="num">Total</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${data.trips.map((trip) => `<tr>
+        <td><strong>${escapeHtml(trip.inputs.destination_id)}</strong></td>
+        <td>${escapeHtml(trip.inputs.days)}d / ${escapeHtml(trip.inputs.nights)}n</td>
+        <td class="num">${formatPkr(trip.costs.total)}</td>
+        <td><span class="badge ${trip.feasibility.status === "Over Budget" ? "over" : "good"}">${escapeHtml(trip.feasibility.status)}</span></td>
+        <td class="row-actions">
+          <button type="button" class="small" data-action="edit" data-id="${escapeHtml(trip.id)}">Edit</button>
+          <button type="button" class="small" data-action="report" data-id="${escapeHtml(trip.id)}">PDF</button>
+          <button type="button" class="small danger" data-action="delete" data-id="${escapeHtml(trip.id)}">Delete</button>
+        </td></tr>`).join("")}</tbody></table>
+    </div>`;
 }
 
 async function handleSavedTripAction(event) {

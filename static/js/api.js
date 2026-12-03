@@ -33,5 +33,5 @@ export function setStatus(element, message, type = "success") {
 }
 
 export function moneyTable(pairs) {
-  return `<table><tbody>${pairs.map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${formatPkr(value)}</td></tr>`).join("")}</tbody></table>`;
+  return `<div class="table-wrap"><table><tbody>${pairs.map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td class="num">${formatPkr(value)}</td></tr>`).join("")}</tbody></table></div>`;
 }
