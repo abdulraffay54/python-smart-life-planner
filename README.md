@@ -4,10 +4,7 @@
 
 **Pakistan Trip Planner + Monthly Budget Manager** — one Python application with a menu-driven terminal interface and a Flask browser UI. Both call the **same** models, validation, calculations, optimization, JSON persistence, and PDF generation code. A self-contained [browser demo](index.html) at the project root lets you try every terminal module without Python.
 
-<video width="640" height="360" controls>
-  <source src="./brag-output/brag.mp4" type="video/mp4">
-  Your browser does not support the video tag.
-</video>
+https://github.com/user-attachments/assets/9e42aea7-9a3d-4cf0-9c6f-adbc07ffaf82
 
 
 ## Contents
