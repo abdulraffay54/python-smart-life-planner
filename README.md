@@ -1,24 +1,15 @@
 # Smart Life Planner
 
-<p align="center">
-  <img src="static/branding/smart-life-planner-logo.svg" alt="Smart Life Planner logo" width="420">
-</p>
-
-<p align="center">
-  <a href="brag-output/brag.mp4">
-    <video src="brag-output/brag.mp4" controls width="920" poster="brag-output/brag.jpg" muted playsinline>
-      <img src="brag-output/brag.jpg" alt="Smart Life Planner launch video - click to watch" width="920">
-    </video>
-  </a>
-</p>
-
-<p align="center"><sub>Click the video to play, or <a href="brag-output/brag.mp4">open the MP4 directly</a>.</sub></p>
-
 ![Smart Life Planner banner showing the two modules, Python service layer, and report workflow](assets/00-banner.png)
 
 **Pakistan Trip Planner + Monthly Budget Manager** — one Python application with a menu-driven terminal interface and a Flask browser UI. Both call the **same** models, validation, calculations, optimization, JSON persistence, and PDF generation code. A self-contained [browser demo](index.html) at the project root lets you try every terminal module without Python.
 
-> Demo data: on a first-run empty workspace, the app seeds clearly labeled sample budgets and trips (marked "Demo data") so the UI has realistic examples. Seed data is idempotent and never overwrites existing user records.
+<p align="center">
+    <video src="./brag-output/brag.mp4" controls width="920" poster="./brag-output/brag.jpg" muted playsinline>
+      <img src="./brag-output/brag.jpg" alt="Smart Life Planner launch video" width="920">
+    </video>
+</p>
+
 
 ## Contents
 
