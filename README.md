@@ -5,10 +5,14 @@
 </p>
 
 <p align="center">
-  <video src="brag-output/brag.mp4" controls width="920" poster="brag-output/brag.jpg">
-    Your browser does not support the video tag. <a href="brag-output/brag.mp4">Watch the Smart Life Planner launch video</a>.
-  </video>
+  <a href="brag-output/brag.mp4">
+    <video src="brag-output/brag.mp4" controls width="920" poster="brag-output/brag.jpg" muted playsinline>
+      <img src="brag-output/brag.jpg" alt="Smart Life Planner launch video - click to watch" width="920">
+    </video>
+  </a>
 </p>
+
+<p align="center"><sub>Click the video to play, or <a href="brag-output/brag.mp4">open the MP4 directly</a>.</sub></p>
 
 ![Smart Life Planner banner showing the two modules, Python service layer, and report workflow](assets/00-banner.png)
 
