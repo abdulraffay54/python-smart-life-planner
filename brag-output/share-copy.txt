@@ -1,0 +1,1 @@
+Smart Life Planner puts Pakistan trip planning and monthly budget management in one local workspace. Estimate trips, check feasibility, track expenses, and export PDF reports from the same Python app in CLI or browser. Built for clear decisions, not spreadsheet chaos.
